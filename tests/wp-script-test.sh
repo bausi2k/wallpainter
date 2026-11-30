@@ -81,6 +81,36 @@ check "version: offline remote gives latest unknown, exit 0, no update command" 
 sh $WP version $T/no-skill-here >/dev/null 2>&1; rc=$?
 check "version: missing skill folder is an error" "[[ $rc -ne 0 ]]"
 
+# --- serve / stop: one local server per project on a stable free port ---
+mkdir -p $T/boardA $T/boardB $T/boardC
+for d in boardA boardB boardC; do echo '<html>board</html>' > $T/$d/index.html; echo "// $d marker" > $T/$d/state.js; done
+
+urlA=$(sh $WP serve $T/boardA 2>&1); rc=$?
+check "serve: exits 0 and prints a localhost URL in 8766-8799" "[[ $rc -eq 0 && '$urlA' =~ ^http://localhost:87(6[6-9]|[7-9][0-9])/\$ ]]"
+check "serve: the server answers with the board files" "curl -s -m 3 '${urlA}state.js' | grep -q 'boardA marker'"
+pidA=$(cut -d' ' -f1 $T/boardA/.server 2>/dev/null)
+urlA2=$(sh $WP serve $T/boardA 2>&1)
+check "serve: a second call reuses the running server (same URL and process)" "[[ '$urlA2' == '$urlA' && \$(cut -d' ' -f1 $T/boardA/.server) == '$pidA' ]]"
+
+kill $pidA 2>/dev/null; sleep 0.5
+urlA3=$(sh $WP serve $T/boardA 2>&1)
+check "serve: a dead server (stale pid file) is restarted" "curl -s -m 3 '${urlA3}state.js' | grep -q 'boardA marker' && [[ \$(cut -d' ' -f1 $T/boardA/.server) != '$pidA' ]]"
+
+urlB=$(sh $WP serve $T/boardB 2>&1)
+check "serve: two projects run side by side on different ports" "[[ '$urlB' != '${urlA3}' ]] && curl -s -m 3 '${urlB}state.js' | grep -q 'boardB marker' && curl -s -m 3 '${urlA3}state.js' | grep -q 'boardA marker'"
+
+busy_port=${urlA3#http://localhost:}; busy_port=${busy_port%/}
+urlC=$(WP_PORT_START=$busy_port sh $WP serve $T/boardC 2>&1)
+check "serve: a busy start port is skipped for the next free one" "[[ '$urlC' != 'http://localhost:$busy_port/' ]] && curl -s -m 3 '${urlC}state.js' | grep -q 'boardC marker'"
+
+sh $WP stop $T/boardA >/dev/null 2>&1; sleep 0.5
+check "stop: the server is gone afterwards" "! curl -s -m 2 '${urlA3}state.js' >/dev/null 2>&1"
+check "stop: calling it again is harmless" "sh $WP stop $T/boardA >/dev/null 2>&1"
+sh $WP stop $T/boardB >/dev/null 2>&1; sh $WP stop $T/boardC >/dev/null 2>&1
+
+sh $WP serve $T/does-not-exist >/dev/null 2>&1; rc=$?
+check "serve: a missing board folder is an error" "[[ $rc -ne 0 ]]"
+
 echo "---"
 (( fails == 0 )) && echo "ALL PASS" || echo "$fails FAILED"
 exit $(( fails > 0 ))

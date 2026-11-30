@@ -4,6 +4,9 @@
 #   wp.sh append [state.js]   read events from stdin, check them, append them
 #   wp.sh version [skill-dir] compare the installed skill with the newest tag on GitHub (read-only);
 #                             prints the update command when a newer one exists, never runs it
+#   wp.sh serve [board-dir]   serve the board on localhost (one server per project, stable port 8766-8799),
+#                             print its URL; reuses a running server
+#   wp.sh stop [board-dir]    stop that server
 # Default state file: .wallpainter/state.js (or state.js next to this script when run from inside .wallpainter).
 # `append` writes nothing when the syntax is invalid (checked with node if available)
 # or when a new code (c, own, close, qa) is already on the board or repeated in the batch.
@@ -15,6 +18,62 @@ fail() {
   echo "wp.sh: $1" >&2
   exit 1
 }
+
+# --- local board server: one per project, remembered in <board-dir>/.server as "<pid> <port>" ---
+port_in_use() {
+  python3 -c "import socket,sys; s=socket.socket(); s.settimeout(0.3); sys.exit(0 if s.connect_ex(('127.0.0.1',$1))==0 else 1)"
+}
+
+server_alive() {
+  kill -0 "$1" 2>/dev/null && ps -p "$1" -o command= 2>/dev/null | grep -q 'http.server' && port_in_use "$2"
+}
+
+board_dir() {
+  d=${1:-.wallpainter}
+  [ -d "$d" ] || fail "board folder not found: $d"
+  (cd "$d" && pwd)
+}
+
+if [ "$cmd" = serve ]; then
+  command -v python3 >/dev/null 2>&1 || fail "python3 is needed for serve"
+  dir=$(board_dir "$2") || exit 1
+  if [ -s "$dir/.server" ]; then
+    read -r pid port < "$dir/.server"
+    if server_alive "$pid" "$port"; then
+      echo "http://localhost:$port/"
+      exit 0
+    fi
+  fi
+  port=${WP_PORT_START:-$((8766 + $(printf '%s' "$dir" | cksum | cut -d' ' -f1) % 34))}
+  tries=0
+  while port_in_use "$port"; do
+    port=$((port + 1))
+    [ "$port" -gt 8799 ] && port=8766
+    tries=$((tries + 1))
+    [ "$tries" -ge 34 ] && fail "no free port between 8766 and 8799"
+  done
+  nohup python3 -m http.server "$port" --bind 127.0.0.1 --directory "$dir" >/dev/null 2>&1 &
+  echo "$! $port" > "$dir/.server"
+  i=0
+  while ! port_in_use "$port"; do
+    i=$((i + 1))
+    [ "$i" -gt 30 ] && fail "the server did not start"
+    sleep 0.1
+  done
+  echo "http://localhost:$port/"
+  exit 0
+fi
+
+if [ "$cmd" = stop ]; then
+  dir=$(board_dir "$2") || exit 1
+  if [ -s "$dir/.server" ]; then
+    read -r pid port < "$dir/.server"
+    server_alive "$pid" "$port" && kill "$pid" 2>/dev/null
+  fi
+  : > "$dir/.server"
+  echo "stopped"
+  exit 0
+fi
 
 if [ "$cmd" = version ]; then
   skill_dir=$2
@@ -116,6 +175,6 @@ case $cmd in
     printf 'ok: %s events appended\n' "$(grep -c '^W(' "$dir/new.js")"
     ;;
   *)
-    fail "usage: wp.sh code|append [state.js] | version [skill-dir]"
+    fail "usage: wp.sh code|append [state.js] | version [skill-dir] | serve|stop [board-dir]"
     ;;
 esac
