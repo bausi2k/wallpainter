@@ -77,7 +77,7 @@ check "chat: interim text only for errors or questions" "section 9 10 | grep -qi
 check "setup: the board gets its own tab" "section 3 4 | grep -qi 'own tab'"
 check "setup: never navigate the board tab" "section 3 4 | grep -qi 'never navigate'"
 check "setup: new tab and tabId for other pages" "section 3 4 | grep -qi 'new tab' && section 3 4 | grep -q 'tabId'"
-check "setup: next free port when busy" "section 3 4 | grep -qi 'next free port'"
+check "setup: serve gives a stable port per project" "section 3 4 | grep -q 'wp.sh serve' && section 3 4 | grep -qi 'stable port'"
 
 # --- README ---
 check "README documents wp version" "grep -q 'wp version' README.md"
@@ -88,6 +88,12 @@ check "README states the noncommercial license limit" "sed -n '/^## Availability
 check "README says what is not verified" "sed -n '/^## Availability/,/^## /p' README.md | grep -qi 'not verified'"
 check "README documents the plugin install" "grep -q 'plugin marketplace add bausi2k/wallpainter' README.md"
 check "README is bilingual with matching parts (English first)" "python3 $HERE/readme-parity.py README.md > /dev/null"
+
+# --- wp show ---
+check "protocol lists wp show" "grep -q '| .wp show. |' $SKILL && grep -q 'wp.sh serve' $SKILL"
+check "wp show opens the board in its own tab of the embedded browser" "grep '| .wp show. |' $SKILL | grep -qi 'own tab'"
+check "wp show falls back to the system browser" "grep '| .wp show. |' $SKILL | grep -qi 'system browser'"
+check "README lists wp show in both languages" "[[ \$(grep -c '| .wp show. |' README.md) -eq 2 ]]"
 
 # --- plugin ---
 check "marketplace.json lists the plugin with source ./" "python3 -c \"import json;d=json.load(open('.claude-plugin/marketplace.json'));assert d['name']=='wallpainter' and d['plugins'][0]['name']=='wallpainter' and d['plugins'][0]['source']=='./'\""

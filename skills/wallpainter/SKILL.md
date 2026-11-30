@@ -6,7 +6,7 @@ license: PolyForm-Noncommercial-1.0.0
 
 # Wallpainter — visual, token-lean conversation protocol for coding agents
 
-Skill version: 2.10.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
+Skill version: 2.11.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
 
 > Files: this `SKILL.md` (the protocol), `scripts/wp.sh` (helper) and `assets/index.html` (the viewer). Copy both into each project with the command in §3; never read them into context.
 > Chat is linear, problems are a graph: the board is a local HTML page with a topic tree, one tab per topic and your ranked next steps. You write data events, never markup.
@@ -23,7 +23,7 @@ Skill version: 2.10.0 · License: PolyForm Noncommercial 1.0.0 · https://github
 
 Use it when your reply would exceed ~8 lines, contains a decision with 2+ options, splits into sub-problems, or compares states or alternatives.
 
-Answer in chat as usual when the reply is short (a fact, a yes/no, a one-line confirmation) or the user typed `wp off`.
+Answer in chat when the reply is short (a fact, a yes/no) or the user typed `wp off`.
 
 When unsure whether the reply fits in 5 lines, use the board: a long chat reply is never the fallback.
 
@@ -31,11 +31,12 @@ User commands (case-insensitive, anywhere in a message):
 
 | Command | Effect |
 |---|---|
-| `wp off` / `wp on` | Pause or resume the protocol for this session. |
+| `wp off` / `wp on` | Pause or resume the protocol. |
 | `wp` | Reprint open decisions and the next list in chat (§9 format). |
 | `wp open` | Open the board in the system browser (§3, step 4). |
-| `wp new <title>` | Archive the board (rename `state.js` to `state-<YYYYMMDD-HHMM>.js`), then start a fresh one. |
+| `wp new <title>` | Archive the board (rename `state.js` to `state-<YYYYMMDD-HHMM>.js`), start a fresh one. |
 | `focus T3` | Make T3 the current topic. |
+| `wp show` | Run `.wallpainter/wp.sh serve`, open the printed URL in its own tab of the embedded browser (`preview_start` with `url`) and remember the `tabId`; without one, use the system browser. |
 | `wp version` | Run `.wallpainter/wp.sh version <skill-dir>`; report installed vs. newest in one line and show the printed update command. Never run the update yourself; the user runs it, then types `/wallpainter`. |
 
 ## 3. Setup (once per project)
@@ -58,12 +59,9 @@ Run only if `.wallpainter/index.html` is missing, or if its `data-wp-version` is
    W({t:"board", title:"<short goal>", lang:"<user language, e.g. de>"})
    ```
 3. Add `.wallpainter/` to `.gitignore` (default). Say so in one chat line.
-4. Open the board once in the user's **system browser**: `open .wallpainter/index.html` (macOS), `xdg-open` (Linux), `start` (Windows). It reloads `state.js` every 2 s.
-   In an embedded agent browser (a browser pane of your own app) never open it via `file://`: such panes show static snapshots that cannot reach `state.js`. If the user wants it there, serve it and open `http://localhost:8766` (if the port is busy, take the next free port):
-   ```sh
-   python3 -m http.server 8766 --bind 127.0.0.1 --directory .wallpainter
-   ```
-   **The board gets its own tab, and you never navigate that tab.** Open every other page (dev server, tests, screenshots) in a new tab and pass its `tabId` to every `navigate`, `javascript` and `click` call; without a `tabId` the call hits the active tab, often the board.
+4. Open the board once in the user's **system browser**: `open .wallpainter/index.html` (macOS), `xdg-open` (Linux), `start` (Windows). It reloads itself every 2 s.
+   In an embedded agent browser never open it via `file://`: such panes show static snapshots that cannot reach `state.js`. Run `.wallpainter/wp.sh serve` (one server per project, stable port, reused) and open the URL it prints; `wp.sh stop` ends it.
+   **The board gets its own tab, and you never navigate that tab.** Open every other page (dev server, tests, screenshots) in a new tab and pass its `tabId` to every `navigate`, `javascript` and `click` call; without one the call hits the active tab, often the board.
 
 ## 4. Event log format
 
@@ -83,7 +81,7 @@ WP
 ### IDs
 
 - Topics `T1, T2, ...`; decisions `D1, D2, ...`; steps `S1, S2, ...`. Sequential per board, never reused.
-- If you lost track (for example after context compaction), find the last one: `grep -o 'id:"T[0-9]*"' .wallpainter/state.js | tail -1`.
+- To find the last one (for example after context compaction): `grep -o 'id:"T[0-9]*"' .wallpainter/state.js | tail -1`.
 - Recover the board skeleton cheaply: `grep -E 't:"(topic|ask|answer|status|dep|focus|next)"' .wallpainter/state.js`.
 
 ### Event reference
@@ -120,7 +118,7 @@ Step kinds:
 - **One idea per step.** `md` at most ~12 lines. Titles at most 6 words. Option labels at most 5 words. Each pro/con at most 8 words.
 - **Pictures over prose.** Prefer `diagram`, `compare` or a table to a paragraph.
 - **No duplication.** Never repeat board content in chat; link earlier steps (`see S4`).
-- **Batch.** One `wp.sh append` per turn.
+- One `wp.sh append` per turn.
 
 ## 6. Decisions, answer codes and close codes
 
