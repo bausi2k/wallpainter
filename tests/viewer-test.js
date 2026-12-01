@@ -21,7 +21,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(`${definitions}
-globalThis.api = { fold, renderCommands: typeof renderCommands === "function" ? renderCommands : null, renderRoutines: typeof renderRoutines === "function" ? renderRoutines : null, renderOverview, treeNodes, renderTabs, setHideDone: (v) => { hideDone = v; }, setModel: (m) => { model = m; lastKey = "x"; } };`, sandbox);
+globalThis.api = { fold, renderCommands: typeof renderCommands === "function" ? renderCommands : null, renderRoutines: typeof renderRoutines === "function" ? renderRoutines : null, renderOverview, treeNodes, renderTabs, fmtWhen: typeof fmtWhen === "function" ? fmtWhen : null, renderTree, renderNext, renderItem, setHideDone: (v) => { hideDone = v; }, setModel: (m) => { model = m; lastKey = "x"; } };`, sandbox);
 const api = sandbox.api;
 
 let fails = 0;
@@ -160,6 +160,40 @@ check("no finished topics: no toggle line", () => {
   board("de", topic("T2", "a", "T1"));
   api.setHideDone(true);
   return !api.renderOverview().includes("data-toggle-done");
+});
+
+// --- timestamps ---
+const at = (h, m) => `2026-12-01T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00Z`;
+check("fmtWhen exists and ignores a missing or broken ts", () => typeof api.fmtWhen === "function" && api.fmtWhen() === "" && api.fmtWhen("nope") === "");
+check("fmtWhen shows a short local time for a valid ts", () => /\d{1,2}:\d{2}/.test(api.fmtWhen(at(5, 42))));
+check("a topic's last update is the newest ts of its events", () => {
+  const m = board("de", topic("T2", "a", "T1"), { t: "step", id: "S1", in: "T2", kind: "note", md: "x", ts: at(5, 10) }, { t: "step", id: "S2", in: "T2", kind: "note", md: "y", ts: at(7, 30) });
+  return m.topics.get("T2").upd === at(7, 30);
+});
+check("an answer and a patch count as an update of their topic", () => {
+  const m = board("de", topic("T2", "a", "T1"), { t: "ask", id: "D1", in: "T2", q: "?", opts: [], ts: at(5, 0) }, { t: "step", id: "S1", in: "T2", kind: "note", md: "x", ts: at(5, 5) },
+    { t: "answer", d: "D1", c: "aaaa", ts: at(8, 0) }, { t: "patch", id: "S1", md: "z", ts: at(9, 0) });
+  return m.topics.get("T2").upd === at(9, 0);
+});
+check("events without ts leave the update empty", () => {
+  const m = board("de", topic("T2", "a", "T1"), { t: "step", id: "S1", in: "T2", kind: "note", md: "x" });
+  return !m.topics.get("T2").upd;
+});
+check("a topic node in the tree shows its last update", () => {
+  board("de", topic("T2", "a", "T1"), { t: "step", id: "S1", in: "T2", kind: "note", md: "x", ts: at(5, 42) });
+  return api.renderTree().includes('class="when"');
+});
+check("a topic without ts shows no time", () => {
+  board("de", topic("T2", "a", "T1"));
+  return !api.renderTree().includes('class="when"');
+});
+check("a step card shows its own time", () => {
+  const m = board("de", topic("T2", "a", "T1"), { t: "step", id: "S1", in: "T2", kind: "note", md: "x", ts: at(5, 42) });
+  return api.renderItem(m.items.get("S1")).includes('class="when"');
+});
+check("the Next list shows the topic's last update", () => {
+  const m = board("de", topic("T2", "a", "T1"), { t: "step", id: "S1", in: "T2", kind: "note", md: "x", ts: at(5, 42) }, { t: "next", items: [{ ref: "T2", why: "warten" }] });
+  return api.renderNext().includes('class="when"');
 });
 
 function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }

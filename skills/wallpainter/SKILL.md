@@ -6,7 +6,7 @@ license: PolyForm-Noncommercial-1.0.0
 
 # Wallpainter — visual, token-lean conversation protocol for coding agents
 
-Skill version: 2.17.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
+Skill version: 2.18.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
 
 > Files: this `SKILL.md` (the protocol), `references/commands.md` (user commands), `scripts/wp.sh` (helper) and `assets/index.html` (the viewer). Copy the helper and the viewer into each project with the command in §3; never read them into context.
 > Chat is linear, problems are a graph: the board is a local page with a topic tree, one tab per topic and ranked next steps. You write data events, never markup.
@@ -56,7 +56,7 @@ Run only if `.wallpainter/index.html` is missing, or if its `data-wp-version` is
 
 `state.js` is plain JavaScript: one `W({...})` call per event, in order. Keys may be unquoted. For multi-line text use template literals (`` `...` ``) and escape `` ` `` and `${` inside them.
 
-Append with one call per turn. `wp.sh append` checks the syntax (with `node` if present) and rejects a code that is already on the board or repeated in the batch; on an error nothing is written:
+Append with one call per turn. `wp.sh append` checks the syntax (with `node` if present) and rejects a code that is already on the board or repeated in the batch; on an error nothing is written. It also adds `ts` (UTC time) to each event; never write `ts` yourself:
 
 ```sh
 .wallpainter/wp.sh append <<'WP'

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Wallpainter helper. Usage:
 #   wp.sh code   [state.js]   print a fresh 4-hex code that is not on the board yet
-#   wp.sh append [state.js]   read events from stdin, check them, append them
+#   wp.sh append [state.js]   read events from stdin, check them, stamp a UTC ts, append them
 #   wp.sh version [skill-dir] compare the installed skill with the newest tag on GitHub (read-only);
 #                             prints the update command when a newer one exists, never runs it
 #   wp.sh serve [board-dir]   serve the board on localhost (one server per project, stable port 8766-8799),
@@ -171,7 +171,9 @@ case $cmd in
       echo "wp.sh: node not found, syntax not checked" >&2
     fi
 
-    cat "$dir/new.js" >> "$state"
+    # stamp events that carry no ts yet, so the viewer can show when each one happened
+    now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    sed "/[{,] *\"\{0,1\}ts\"\{0,1\}:/!s/^W({/W({\"ts\":\"$now\",/" "$dir/new.js" >> "$state"
     printf 'ok: %s events appended\n' "$(grep -c '^W(' "$dir/new.js")"
     ;;
   *)

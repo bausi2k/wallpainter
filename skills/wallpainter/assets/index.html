@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wp-version="2.17.0">
+<html lang="en" data-wp-version="2.18.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,6 +47,7 @@ th{background:var(--soft)}
 .diff-del{color:var(--bad)}
 .tag{font:600 .72rem var(--mono);padding:.05rem .35rem;border-radius:5px;background:var(--soft);color:var(--acc);margin-right:.35rem}
 .why{display:block;color:var(--mut);font-size:.85rem}
+.when{font:500 .7rem var(--mono);color:var(--mut);margin:0 .5rem;white-space:nowrap;text-transform:none;letter-spacing:0}
 .s{font-size:.75rem;font-weight:500;padding:.05rem .5rem;border-radius:9px;border:1px solid var(--c);color:var(--c);margin-left:.5rem;vertical-align:middle}
 .ov{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:760px){.ov{grid-template-columns:minmax(0,1fr)}.next{order:-1}}
@@ -280,8 +281,11 @@ function fold(events) {
       case "next": m.next = asList(e.items); break;
       case "routine": if (e.k && e.k !== "up") m.routines.set(e.k, e); break;
       case "routine-del": m.routines.delete(e.k); break;
-      case "patch": { const target = m.items.get(e.id); if (target) { const { t: _t, id: _id, _i: _x, ...rest } = e; Object.assign(target, rest); } break; }
+      case "patch": { const target = m.items.get(e.id); if (target) { const { t: _t, id: _id, _i: _x, ts: _ts, ...rest } = e; Object.assign(target, rest); } break; }
     }
+    const owner = e.t === "topic" ? e.id : e.t === "answer" ? m.asks.get(e.d)?.in : e.t === "patch" ? (m.items.get(e.id)?.in || e.id) : e.in;
+    const home = e.ts && m.topics.get(owner);
+    if (home && (!home.upd || e.ts > home.upd)) home.upd = e.ts;
   });
   return m;
 }
@@ -452,12 +456,21 @@ function renderDoneToggle() {
   return `<button type="button" class="donetoggle" data-toggle-done>${finished} ${esc(words.status.done)} · ${esc(hideDone ? words.showDone : words.hideDone)}</button>`;
 }
 
+/* Short local time of an event's ts (written by wp.sh append); empty for older events. */
+function fmtWhen(ts) {
+  const d = new Date(ts);
+  if (!ts || Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString(model.lang === "de" ? "de-AT" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+const whenTag = (ts) => (fmtWhen(ts) ? `<span class="when" title="${esc(ts)}">${esc(fmtWhen(ts))}</span>` : "");
+
 function renderNext() {
   if (!model.next.length) return `<p class="why">${esc(tx().none)}</p>`;
   return `<ol>${model.next.map(({ ref, why }) => {
     const item = model.items.get(ref);
     const stale = item && (item.t === "ask" ? !isOpenAsk(item) : CLOSED.has(item.s));
-    return `<li data-ref="${esc(ref)}"${stale ? ' class="stale"' : ""}><a data-go="${esc(ref)}"><span class="tag">${esc(ref)}</span>${inline(item ? item.q || item.title || "" : "")}</a><span class="why">${inline(why || "")}</span></li>`;
+    const upd = model.topics.get(item?.t === "ask" ? item.in : ref)?.upd;
+    return `<li data-ref="${esc(ref)}"${stale ? ' class="stale"' : ""}><a data-go="${esc(ref)}"><span class="tag">${esc(ref)}</span>${inline(item ? item.q || item.title || "" : "")}</a>${whenTag(upd)}<span class="why">${inline(why || "")}</span></li>`;
   }).join("")}</ol>`;
 }
 
@@ -580,7 +593,7 @@ function renderTree() {
       : waits.length ? chip(`${words.waits} ${waits.join(", ")}`, "var(--bad)", "wait")
       : effectiveStatus(t) !== "open" ? chip(words.status[effectiveStatus(t)] || t.s, STATUS_COLOR[effectiveStatus(t)] || "var(--mut)") : "";
     const closeCode = t.close && !CLOSED.has(t.s) ? closeButton(t.close) : "";
-    return `<div class="node ${classes}" data-ref="${esc(t.id)}" data-go="${esc(t.id)}" data-depth="${n.depth}" style="${style}"><span class="tag">${esc(t.id)}</span><span class="t">${esc(t.title)}</span>${closeCode}${chips}</div>`;
+    return `<div class="node ${classes}" data-ref="${esc(t.id)}" data-go="${esc(t.id)}" data-depth="${n.depth}" style="${style}"><span class="tag">${esc(t.id)}</span><span class="t">${esc(t.title)}</span>${whenTag(t.upd)}${closeCode}${chips}</div>`;
   }).join("");
 
   const width = nx(Math.max(0, ...nodes.map((n) => n.depth))) + 10;
@@ -687,7 +700,7 @@ function renderItem(e) {
     case "status": return mini(`${statusChip(e.s)}${e.by ? ` <code>${esc(e.by)}</code>` : ""}${e.note ? ` ${inline(e.note)}` : ""}`, STATUS_COLOR[e.s] || "var(--mut)");
     case "dep": return mini(`${esc(words.waits)} ${link(e.on)}${e.note ? ` – ${inline(e.note)}` : ""}`, "var(--bad)");
     case "ask": return `<li class="${fresh}" style="--c:var(--warn)">${renderAsk(e)}</li>`;
-    default: return `<li class="${fresh}"${e.id ? ` id="${esc(e.id)}"` : ""} style="--c:${e.kind === "result" ? "var(--ok)" : "var(--acc)"}"><div class="card${e.kind === "result" ? " result" : ""}"><span class="kind">${esc(e.kind || "note")}${e.id ? refButton(e.id, e.in) : ""}</span>${e.title ? `<h3>${esc(e.title)}</h3>` : ""}${renderBody(e)}</div></li>`;
+    default: return `<li class="${fresh}"${e.id ? ` id="${esc(e.id)}"` : ""} style="--c:${e.kind === "result" ? "var(--ok)" : "var(--acc)"}"><div class="card${e.kind === "result" ? " result" : ""}"><span class="kind">${whenTag(e.ts)}${esc(e.kind || "note")}${e.id ? refButton(e.id, e.in) : ""}</span>${e.title ? `<h3>${esc(e.title)}</h3>` : ""}${renderBody(e)}</div></li>`;
   }
 }
 
