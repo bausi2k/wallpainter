@@ -6,17 +6,17 @@ license: PolyForm-Noncommercial-1.0.0
 
 # Wallpainter — visual, token-lean conversation protocol for coding agents
 
-Skill version: 2.15.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
+Skill version: 2.16.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
 
 > Files: this `SKILL.md` (the protocol), `scripts/wp.sh` (helper) and `assets/index.html` (the viewer). Copy both into each project with the command in §3; never read them into context.
-> Chat is linear, problems are a graph: the board is a local HTML page with a topic tree, one tab per topic and your ranked next steps. You write data events, never markup.
+> Chat is linear, problems are a graph: the board is a local page with a topic tree, one tab per topic and ranked next steps. You write data events, never markup.
 
 ## 0. Rules at a glance
 
 1. Never answer with a wall of text. Explanations, analyses, comparisons and decisions go to the **board**; the chat gets at most 5 lines (§9). **Hard limit:** no bullets, tables, headings or summaries in chat.
 2. The board is one append-only event log, `.wallpainter/state.js`. You only **append** events (§4). You never rewrite or re-read it whole.
 3. Every decision has options with random 4-hex **answer codes**, plus an **own** code for the user's own solution (§6).
-4. Every sub-problem that needs its own decisions or several steps gets its own **topic** (one tab), linked to its parent (§7). Every topic has a **close code** and a **question code**; the user closes the topic or asks about it by typing them (§6).
+4. Every sub-problem that needs its own decisions or several steps gets its own **topic** (one tab), linked to its parent (§7), with a **close code** and a **question code** the user types to close it or ask about it (§6).
 5. After each turn, you keep the **focus** (current path) and the ranked **next** list up to date (§8).
 
 ## 2. When to use the board
@@ -111,7 +111,7 @@ Step kinds:
 | `compare` | `a:{h, md}`, `b:{h, md}` | Left/right: current vs. target state, option A vs. B. |
 | `code` | `code`, `lang` | Snippets. `lang:"diff"` colours `+` and `-` lines. |
 | `result` | `md` | Outcome or conclusion of a topic (highlighted). |
-| `qa` | `q`, `a`, `ref?` | The user's question about a topic and your answer; `ref` is the card it is about (§6, Questions). |
+| `qa` | `q`, `a`, `ref?` | Question and your answer; `ref` is the card asked about (§6). |
 
 `md` supports Markdown: lists, bold, code, fences, headings, links, pipe tables.
 
@@ -119,9 +119,8 @@ Step kinds:
 
 - **Append only.** Never re-read `state.js` whole; use `grep`. Never rewrite `index.html`.
 - **One idea per step.** `md` at most ~12 lines. Titles at most 6 words. Option labels at most 5 words. Each pro/con at most 8 words.
-- **Pictures over prose.** Prefer `diagram`, `compare` or a table to a paragraph.
+- **Pictures over prose.** Prefer `diagram`, `compare` or a table.
 - **No duplication.** Never repeat board content in chat; link steps (`see S4`).
-- One `wp.sh append` per turn.
 
 ## 6. Decisions, answer codes and close codes
 
@@ -149,8 +148,8 @@ W({t:"ask", id:"D2", in:"T2", q:"How do we migrate existing hashes?", md:"option
 Every `topic` also carries `qa:"<code>"`, a second code (different from `close`) for questions:
 
 - `7d3a - Why cost 12?`: a question about that topic. Without text after the code, ask back in one line.
-- `7d3a S4 - Why this value?`: a question about one card. The id (`S4`, `D2`, ...) sits between code and dash; the viewer's ID chip on each card copies this prefix. Answer as below with `ref:"S4"`, and answer about that card, not the whole topic.
-- Answer on the board, not in chat: append `W({t:"step", id:"S20", in:"T2", kind:"qa", title:"Question", q:"Why cost 12?", ref:"S4", a:"<answer in md>"})` (`ref` only when the question named a card) to that topic, with a diagram or code block in `a` if it helps.
+- `7d3a S4 - Why this value?`: a question about one card. The id (`S4`, `D2`, ...) sits between code and dash (the viewer's ID chip copies it). Answer with `ref:"S4"`, about that card only.
+- Answer on the board, not in chat: append `W({t:"step", id:"S20", in:"T2", kind:"qa", title:"Question", q:"Why cost 12?", ref:"S4", a:"<answer in md>"})` (`ref` only if a card was named); a diagram or code block in `a` is fine.
 - Chat gets one line: `WP · answer in T2 → S20`, plus at most one sentence if the answer is a single fact.
 - A question changes neither status, focus nor `next`. Only if the answer reveals a new problem, open a new topic or decision.
 
@@ -169,6 +168,13 @@ The overview shows a **New topic** tag; clicking it copies `neu - ` (`new - ` if
 - Clear match: add a `note` step to that topic; chat `→ T5`.
 - Unclear: add it to the topic **Eingang** (`Inbox`; create it once, `from:"T1"`) and suggest one or two topics in chat.
 - `zu S30 T5` (`to S30 T5`) moves a step: `patch` with `in:"T5"`.
+
+### Approvals
+
+Before bigger work, put the plan in a step and ask it as a decision: `Start`, `Cancel` and the own code for changes.
+
+- Start: build at once. Cancel: set the topic or step `dropped` with a note and say why in chat.
+- Own code with text: revise the plan and ask again. Free text like "go" works too.
 
 ### Close codes
 
@@ -203,7 +209,7 @@ Every `topic` carries `close:"<code>"`, so the user can end a problem at any tim
   2. work that unblocks other topics;
   3. risk;
   4. effort.
-- The viewer marks a topic *ready* when it is open, waits for no open topic and has no open sub-topics (Mikado principle: work the leaves first). A `blocked` status backed by `dep` events ends when those topics close; `blocked` without a `dep` means an external blocker and stays until you change the status. Use `dep` and `status` precisely so this stays correct.
+- The viewer marks a topic *ready* when it is open, waits for no open topic and has no open sub-topics (work the leaves first). `blocked` with `dep` events ends when those topics close; `blocked` without a `dep` is an external blocker and stays.
 
 ## 9. Chat reply format
 
@@ -217,7 +223,7 @@ Next: D2 → T3
 
 - Line 1: the topic, its close code, what changed, and the open-topic count (`4/5 open`, §7). At most about 160 characters; numbers, test counts and details go to a board step (`→ S12`).
 - Lines 2–3: at most 2 open decisions with their codes and short labels; the rest stay on the board (`+3 more on the board`).
-- Last line: one Next entry; the ranked list stays on the board.
+- Last line: one Next entry that says why the turn ends (`waiting for D3`, `done, PR open`, `blocked: …`); the ranked list stays on the board.
 - **No second question:** if your environment adds its own next-step box or question, add none in the text. The decisions and the Next entry are the only prompts.
 - On top, only when needed: one sentence for a single fact, and one code block of at most 3 lines with a command the user must run or an error they must see. A longer command (several steps, multi-line message) goes to a board step; chat points to it.
 
@@ -233,4 +239,4 @@ Next: D2 → T3
 1. Parse codes in the user's message: append `answer` events for answer codes, `status` events (with cascade) for close codes, and `qa` steps for question codes.
 2. Do the work; add steps, topics, decisions, status changes, deps, `focus` and `next` as needed.
 3. Write all events of the turn with one `.wallpainter/wp.sh append` call (it validates).
-4. Reply in chat per §9.
+4. Reply per §9.

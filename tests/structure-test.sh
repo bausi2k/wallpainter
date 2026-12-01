@@ -125,6 +125,14 @@ check "logo files stay outside the skill folder and under 20 KB" "[[ ! -e skills
 check "README shows the logo for dark and light mode" "grep -q 'assets/logo-dark.svg' README.md && grep -q 'assets/logo-light.svg' README.md && grep -q 'prefers-color-scheme: dark' README.md"
 check "viewer has an inline favicon" "grep -q 'rel=\"icon\"' $VIEWER"
 
+# --- approvals and end-of-turn reason ---
+approvals() { sed -n '/^### Approvals/,/^### /p' $SKILL; }
+check "approvals: the plan is a decision with Start, Cancel and the own code" "approvals | grep -q 'Start' && approvals | grep -q 'Cancel' && approvals | grep -qi 'own code'"
+check "approvals: Cancel drops the topic or step with a note" "approvals | grep -q 'dropped' && approvals | grep -qi 'note'"
+check "approvals: free text like go still works" "approvals | grep -qi 'go'"
+check "chat: the last line says why the turn ends" "section 9 10 | grep -qi 'why the turn ends'"
+check "README documents approvals in both languages" "[[ \$(grep -c 'Start.*Cancel\|Starten.*Abbrechen' README.md) -ge 2 ]]"
+
 # --- plugin ---
 check "marketplace.json lists the plugin with source ./" "python3 -c \"import json;d=json.load(open('.claude-plugin/marketplace.json'));assert d['name']=='wallpainter' and d['plugins'][0]['name']=='wallpainter' and d['plugins'][0]['source']=='./'\""
 check "hooks.json registers a SessionStart hook" "python3 -c \"import json;d=json.load(open('hooks/hooks.json'));c=d['hooks']['SessionStart'][0]['hooks'][0]['command'];assert c.count('hooks/session-start.sh')==1 and 'CLAUDE_PLUGIN_ROOT' in c\""
