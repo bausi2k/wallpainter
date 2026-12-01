@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wp-version="2.13.0">
+<html lang="en" data-wp-version="2.14.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -83,6 +83,7 @@ th{background:var(--soft)}
 .row.fresh{background:var(--fresh)}
 .next ol,.next ul{padding-left:1.2rem}
 .next li{margin:.45rem 0}
+.donetoggle{display:block;margin:.5rem 0;background:none;border:0;padding:0;color:var(--mut);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:underline}
 .panel{margin-top:1rem;border-top:1px solid var(--line);padding-top:.5rem}
 .panel summary{cursor:pointer;font-weight:600}
 .panel ul{list-style:none;padding:0;margin:.4rem 0 0}
@@ -149,8 +150,8 @@ const ROW = 28, LANE_GAP = 18, LANE_PAD = 12;
 const CLOSED = new Set(["done", "dropped"]);
 const STATUS_COLOR = { open: "var(--mut)", active: "var(--acc)", blocked: "var(--bad)", done: "var(--ok)", dropped: "var(--mut)" };
 const TEXT = {
-  en: { overview: "Overview", path: "Path", next: "Up next", openAsks: "Open decisions", none: "Nothing open.", rec: "recommended", own: "your own solution", chosen: "Chosen", waits: "Waits for", blocks: "Blocks", branched: "New topic", allSteps: "all steps", missing: "state.js not found next to index.html", broken: "state.js has an error - showing the last valid state", empty: "No events yet. The agent appends them to state.js.", status: { open: "open", active: "active", blocked: "blocked", done: "done", dropped: "dropped" }, themeTitle: "Appearance", theme: { auto: "Auto", light: "Light", dark: "Dark" }, structure: "Structure", history: "History", ready: "ready", decide: "decide", close: "close this topic", closedBy: "closed with", ask: "ask a question", question: "Question", answer: "Answer", hide: "hide tab", hidden: "Hidden", refTitle: "copy a prepared question about this card", about: "about", newTopic: "New topic", newKw: "new", newTitle: "copy the prefix, then type the title", commands: "Commands", routines: "Routines", routineUp: "check for a skill update (wp version)", routineAdd: "save a routine", noteKw: "keyword", legend: "<b>bold</b> = current path · <b>ready</b> = can be worked on now · ◆ open decision · red dashed = waits for" },
-  de: { overview: "Übersicht", path: "Pfad", next: "Als Nächstes", openAsks: "Offene Entscheidungen", none: "Nichts offen.", rec: "empfohlen", own: "eigene Lösung", chosen: "Gewählt", waits: "Wartet auf", blocks: "Blockiert", branched: "Neues Thema", allSteps: "alle Schritte", missing: "state.js fehlt neben index.html", broken: "state.js enthält einen Fehler - letzter gültiger Stand wird angezeigt", empty: "Noch keine Einträge. Der Agent schreibt sie nach state.js.", status: { open: "offen", active: "aktiv", blocked: "blockiert", done: "erledigt", dropped: "verworfen" }, themeTitle: "Darstellung", theme: { auto: "Auto", light: "Hell", dark: "Dunkel" }, structure: "Struktur", history: "Verlauf", ready: "bereit", decide: "entscheiden", close: "Thema schließen", closedBy: "geschlossen mit", ask: "Frage stellen", question: "Frage", answer: "Antwort", hide: "Tab ausblenden", hidden: "Ausgeblendet", refTitle: "vorbereitete Frage zu dieser Karte kopieren", about: "zu", newTopic: "Neues Thema", newKw: "neu", newTitle: "Präfix kopieren, dann den Titel tippen", commands: "Befehle", routines: "Routinen", routineUp: "auf Skill-Update prüfen (wp version)", routineAdd: "Routine speichern", noteKw: "Stichwort", legend: "<b>fett</b> = aktueller Pfad · <b>bereit</b> = jetzt bearbeitbar · ◆ offene Entscheidung · rot gestrichelt = wartet auf" },
+  en: { overview: "Overview", path: "Path", next: "Up next", openAsks: "Open decisions", none: "Nothing open.", rec: "recommended", own: "your own solution", chosen: "Chosen", waits: "Waits for", blocks: "Blocks", branched: "New topic", allSteps: "all steps", missing: "state.js not found next to index.html", broken: "state.js has an error - showing the last valid state", empty: "No events yet. The agent appends them to state.js.", status: { open: "open", active: "active", blocked: "blocked", done: "done", dropped: "dropped" }, themeTitle: "Appearance", theme: { auto: "Auto", light: "Light", dark: "Dark" }, structure: "Structure", history: "History", ready: "ready", decide: "decide", close: "close this topic", closedBy: "closed with", ask: "ask a question", question: "Question", answer: "Answer", hide: "hide tab", hidden: "Hidden", refTitle: "copy a prepared question about this card", about: "about", newTopic: "New topic", newKw: "new", newTitle: "copy the prefix, then type the title", showDone: "show", hideDone: "hide", commands: "Commands", routines: "Routines", routineUp: "check for a skill update (wp version)", routineAdd: "save a routine", noteKw: "keyword", legend: "<b>bold</b> = current path · <b>ready</b> = can be worked on now · ◆ open decision · red dashed = waits for" },
+  de: { overview: "Übersicht", path: "Pfad", next: "Als Nächstes", openAsks: "Offene Entscheidungen", none: "Nichts offen.", rec: "empfohlen", own: "eigene Lösung", chosen: "Gewählt", waits: "Wartet auf", blocks: "Blockiert", branched: "Neues Thema", allSteps: "alle Schritte", missing: "state.js fehlt neben index.html", broken: "state.js enthält einen Fehler - letzter gültiger Stand wird angezeigt", empty: "Noch keine Einträge. Der Agent schreibt sie nach state.js.", status: { open: "offen", active: "aktiv", blocked: "blockiert", done: "erledigt", dropped: "verworfen" }, themeTitle: "Darstellung", theme: { auto: "Auto", light: "Hell", dark: "Dunkel" }, structure: "Struktur", history: "Verlauf", ready: "bereit", decide: "entscheiden", close: "Thema schließen", closedBy: "geschlossen mit", ask: "Frage stellen", question: "Frage", answer: "Antwort", hide: "Tab ausblenden", hidden: "Ausgeblendet", refTitle: "vorbereitete Frage zu dieser Karte kopieren", about: "zu", newTopic: "Neues Thema", newKw: "neu", newTitle: "Präfix kopieren, dann den Titel tippen", showDone: "anzeigen", hideDone: "ausblenden", commands: "Befehle", routines: "Routinen", routineUp: "auf Skill-Update prüfen (wp version)", routineAdd: "Routine speichern", noteKw: "Stichwort", legend: "<b>fett</b> = aktueller Pfad · <b>bereit</b> = jetzt bearbeitbar · ◆ offene Entscheidung · rot gestrichelt = wartet auf" },
 };
 
 const byId = (id) => document.getElementById(id);
@@ -172,6 +173,7 @@ let showAll = recall("wp-all") === "1";
 let view = recall("wp-view") === "history" ? "history" : "structure";
 let hiddenTabs = new Set(parseList(recall("wp-hidden")));
 let showHidden = false;
+let hideDone = recall("wp-hide-done") !== "0";
 let theme = THEMES.includes(recall("wp-theme")) ? recall("wp-theme") : "auto";
 let seen = 0;
 let lastKey = "";
@@ -397,6 +399,15 @@ function saveHidden() {
   store("wp-hidden", JSON.stringify([...hiddenTabs]));
 }
 
+/* A finished topic is hidden by default, unless something below it is still open. */
+const openBelow = (t, seen = new Set()) => t.kids.some((id) => {
+  const kid = model.topics.get(id);
+  if (!kid || seen.has(id)) return false;
+  seen.add(id);
+  return !CLOSED.has(kid.s) || openBelow(kid, seen);
+});
+const isFinished = (t) => CLOSED.has(t.s) && !openBelow(t);
+
 /* A tab can be hidden unless it holds an open decision; hidden tabs live only in this browser. */
 function renderTabs(current) {
   const tab = (ref, label, { fresh, ghost } = {}) => `<a href="#${esc(ref)}" class="${ref === current ? "on" : ""}${fresh ? " fresh" : ""}${ghost ? " ghost" : ""}">${label}</a>`;
@@ -407,6 +418,7 @@ function renderTabs(current) {
     const hidden = hiddenTabs.has(t.id) && !open;
     if (hidden) hiddenCount++;
     if (hidden && !showHidden) continue;
+    if (hideDone && isFinished(t) && t.id !== current) continue;
     const x = open ? "" : ` <button type="button" class="x" data-hide="${esc(t.id)}" title="${esc(tx().hide)}" aria-label="${esc(tx().hide)}">×</button>`;
     const label = `<span class="dot" style="--c:${STATUS_COLOR[effectiveStatus(t)] || "var(--mut)"}"></span>${esc(t.id)} ${esc(short(t.title))}${open ? ` <span class="n">${open}</span>` : ""}${x}`;
     shown.push(tab(t.id, label, { fresh: topicIsFresh(t), ghost: hidden }));
@@ -425,11 +437,18 @@ function renderOverview() {
   const newTag = `<button type="button" class="code newtopic" id="new-topic" data-copy="${esc(tx().newKw)} - " title="${esc(tx().newTitle)}">＋ ${esc(tx().newTopic)}</button>`;
   const body = view === "history"
     ? `${newTag}<label class="tg"><input type="checkbox" id="all"${showAll ? " checked" : ""}> ${esc(tx().allSteps)}</label><div class="seg">${segments}</div><div id="graph">${renderGraph()}</div>`
-    : `${newTag}<div class="seg">${segments}</div>${renderTree()}<div class="legend">${tx().legend}</div>`;
+    : `${newTag}<div class="seg">${segments}</div>${renderDoneToggle()}${renderTree()}<div class="legend">${tx().legend}</div>`;
   return `<div class="ov">
     <section class="card">${body}</section>
     <aside class="card next"><h2>${esc(tx().next)}</h2>${renderNext()}<h2 style="margin-top:1rem">${esc(tx().openAsks)}</h2>${asks}${renderRoutines()}${renderCommands()}</aside>
   </div>`;
+}
+
+function renderDoneToggle() {
+  const finished = [...model.topics.values()].filter(isFinished).length;
+  if (!finished) return "";
+  const words = tx();
+  return `<button type="button" class="donetoggle" data-toggle-done>${finished} ${esc(words.status.done)} · ${esc(hideDone ? words.showDone : words.hideDone)}</button>`;
 }
 
 function renderNext() {
@@ -494,7 +513,7 @@ function treeNodes() {
   const nodes = [];
   const visited = new Set();
   const visit = (t, depth, parent) => {
-    if (visited.has(t.id)) return;
+    if (visited.has(t.id) || (hideDone && isFinished(t))) return;
     visited.add(t.id);
     const index = nodes.push({ ref: t.id, topic: t, depth, parent }) - 1;
     t.log.filter((e) => e.t === "ask" && isOpenAsk(e)).forEach((a) => nodes.push({ ref: a.id, ask: a, depth: depth + 1, parent: index }));
@@ -743,10 +762,11 @@ function hideTab(id) {
 }
 
 document.addEventListener("click", (ev) => {
-  const target = ev.target.closest("[data-go],[data-copy],[data-view],[data-hide],[data-showhidden]");
+  const target = ev.target.closest("[data-go],[data-copy],[data-view],[data-hide],[data-showhidden],[data-toggle-done]");
   if (!target) return;
   ev.preventDefault();
   if (target.dataset.hide) hideTab(target.dataset.hide);
+  else if (target.hasAttribute("data-toggle-done")) { hideDone = !hideDone; store("wp-hide-done", hideDone ? "1" : "0"); rerender(); }
   else if (target.hasAttribute("data-showhidden")) { showHidden = !showHidden; rerender(); }
   else if (target.dataset.go) goTo(target.dataset.go);
   else if (target.dataset.view) switchView(target.dataset.view);
