@@ -1,0 +1,15 @@
+# Wallpainter user commands
+
+Case-insensitive, anywhere in a message. Loaded on demand from `SKILL.md` §2.
+
+| Command | Effect |
+|---|---|
+| `wp off` / `wp on` | Pause or resume the protocol. |
+| `wp` | Reprint open decisions and the next list in chat (§9 format). |
+| `wp open` | Open the board in the system browser (§3, step 4). |
+| `wp new <title>` | Archive the board (rename `state.js` to `state-<YYYYMMDD-HHMM>.js`), start a fresh one. |
+| `focus T3` | Make T3 the current topic. |
+| `wp show` | Run `.wallpainter/wp.sh serve`, open the printed URL in its own tab of the embedded browser (`preview_start` with `url`) and remember the `tabId`; without one, use the system browser. |
+| `wp help` | Point to the **Commands** card in the overview; chat gets one line. |
+| `rt <key> - <text>` | Save a routine (`routine` event); `<key>` is the user's own short word, no 4-hex code, text only from the user. `rt <key>` runs its text as a task, `rt del <key>` removes it (`routine-del`). `up` is built in: `wp version`. |
+| `wp version` | Run `.wallpainter/wp.sh version <skill-dir>`; report installed vs. newest in one line and show the printed update command. Never run the update yourself; the user runs it, then types `/wallpainter`. |
