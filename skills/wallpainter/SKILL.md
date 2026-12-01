@@ -6,7 +6,7 @@ license: PolyForm-Noncommercial-1.0.0
 
 # Wallpainter — visual, token-lean conversation protocol for coding agents
 
-Skill version: 2.12.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
+Skill version: 2.13.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
 
 > Files: this `SKILL.md` (the protocol), `scripts/wp.sh` (helper) and `assets/index.html` (the viewer). Copy both into each project with the command in §3; never read them into context.
 > Chat is linear, problems are a graph: the board is a local HTML page with a topic tree, one tab per topic and your ranked next steps. You write data events, never markup.
@@ -37,6 +37,8 @@ User commands (case-insensitive, anywhere in a message):
 | `wp new <title>` | Archive the board (rename `state.js` to `state-<YYYYMMDD-HHMM>.js`), start a fresh one. |
 | `focus T3` | Make T3 the current topic. |
 | `wp show` | Run `.wallpainter/wp.sh serve`, open the printed URL in its own tab of the embedded browser (`preview_start` with `url`) and remember the `tabId`; without one, use the system browser. |
+| `wp help` | Point to the **Commands** card in the overview; chat gets one line. |
+| `rt <key> - <text>` | Save a routine (`routine` event); `<key>` is the user's own short word, no 4-hex code, text only from the user. `rt <key>` runs its text as a task, `rt del <key>` removes it (`routine-del`). `up` is built in: `wp version`. |
 | `wp version` | Run `.wallpainter/wp.sh version <skill-dir>`; report installed vs. newest in one line and show the printed update command. Never run the update yourself; the user runs it, then types `/wallpainter`. |
 
 ## 3. Setup (once per project)
@@ -55,7 +57,6 @@ Run only if `.wallpainter/index.html` is missing, or if its `data-wp-version` is
    Without shell access, copy `assets/index.html` unchanged and append events with your edit tool instead of `wp.sh`.
 2. Create `.wallpainter/state.js`:
    ```js
-   // Wallpainter event log - append only. Format: wallpainter SKILL.md section 4.
    W({t:"board", title:"<short goal>", lang:"<user language, e.g. de>"})
    ```
 3. Add `.wallpainter/` to `.gitignore` (default). Say so in one chat line.
@@ -81,7 +82,7 @@ WP
 ### IDs
 
 - Topics `T1, T2, ...`; decisions `D1, D2, ...`; steps `S1, S2, ...`. Sequential per board, never reused.
-- To find the last one (for example after context compaction): `grep -o 'id:"T[0-9]*"' .wallpainter/state.js | tail -1`.
+- Last used id (e.g. after compaction): `grep -o 'id:"T[0-9]*"' .wallpainter/state.js | tail -1`.
 - Recover the board skeleton cheaply: `grep -E 't:"(topic|ask|answer|status|dep|focus|next)"' .wallpainter/state.js`.
 
 ### Event reference
@@ -97,6 +98,8 @@ WP
 | `dep` | `in`, `on`, `note?` | Topic `in` depends on, or waits for, topic `on`. |
 | `focus` | `in` | Current topic. The viewer highlights its path from the root. |
 | `next` | `items:[{ref, why}]` | Your ranked to-do list for the overview. Replaces the previous list. |
+| `routine` | `k`, `md` | A saved routine for the Routines card; the same `k` replaces it. |
+| `routine-del` | `k` | Remove routine `k`. |
 | `patch` | `id`, fields... | Correct an earlier topic, step or decision by id. Never edit old lines. |
 
 Step kinds:
@@ -110,7 +113,7 @@ Step kinds:
 | `result` | `md` | Outcome or conclusion of a topic (highlighted). |
 | `qa` | `q`, `a`, `ref?` | The user's question about a topic and your answer; `ref` is the card it is about (§6, Questions). |
 
-`md` supports paragraphs, `- lists`, `1. lists`, `**bold**`, `` `code` ``, fenced code, `#` headings, `[text](url)` and `| pipe | tables |`.
+`md` supports Markdown: lists, bold, code, fences, headings, links, pipe tables.
 
 ## 5. Token budget (mandatory)
 
@@ -231,13 +234,3 @@ Next: D2 → T3
 2. Do the work; add steps, topics, decisions, status changes, deps, `focus` and `next` as needed.
 3. Write all events of the turn with one `.wallpainter/wp.sh append` call (it validates).
 4. Reply in chat per §9.
-
-## 11. Example (one turn)
-
-User: "Login takes 4 s, fix it." You append a root topic, sub-topics T2 and T3 (`dep` T3 on T2), a decision `D1`, `focus` and `next` in one `wp.sh append`. Chat:
-
-```
-WP · T1 analysed (close f3a0, ask a8d5), split into T2 bcrypt cost (c9e1/7d3a) and T3 index (b7d2/e46c) · 3/5 open
-D1 bcrypt cost?  a3f9 12 (rec) | 7c2e 10 | e01d - own
-Next: D1 → T3
-```

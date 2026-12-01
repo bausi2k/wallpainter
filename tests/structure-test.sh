@@ -9,6 +9,7 @@ VIEWER=skills/wallpainter/assets/index.html
 VERSION=$(sed -n 's/^Skill version: \([0-9.]*\).*/\1/p' $SKILL | head -1)
 RAW=https://raw.githubusercontent.com/bausi2k/wallpainter/v$VERSION/
 fails=0
+NODE=$(whence -p node 2>/dev/null || print -l $HOME/.nvm/versions/node/*/bin/node(N) /opt/homebrew/bin/node(N) | tail -1)
 
 check() {
   if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fails=$((fails + 1)); fi
@@ -103,6 +104,16 @@ check "comments: an unclear one goes to the Eingang topic with a suggestion" "co
 check "comments: zu moves a step with a patch" "comments | grep -q 'zu S' && comments | grep -q 'patch'"
 check "comments: Eingang does not count as an open topic" "section 7 8 | grep -qi 'Eingang' && section 7 8 | grep -qi 'not count'"
 check "README documents kom in both languages" "[[ \$(grep -c 'kom - ' README.md) -ge 2 ]]"
+
+# --- command list and routines ---
+check "protocol lists wp help and points to the Commands card" "grep '| .wp help. |' $SKILL | grep -q 'Commands'"
+check "routines: rt save, run and delete are documented" "grep -q 'rt <key> - <text>' $SKILL && grep -q 'rt del <key>' $SKILL"
+check "routines: events routine and routine-del are in the event reference" "grep -q '| .routine. |' $SKILL && grep -q '| .routine-del. |' $SKILL"
+check "routines: built-in up runs wp version" "grep -q 'rt <key> - <text>' $SKILL && grep '| .rt <key> - <text>. |' $SKILL | grep -q 'wp version'"
+check "routines: text comes only from the user" "grep '| .rt <key> - <text>. |' $SKILL | grep -qi 'only from the user'"
+check "viewer shows the Commands and Routines cards" "grep -q 'id=\"commands\"' $VIEWER && grep -q 'id=\"routines\"' $VIEWER"
+check "viewer logic tests pass" "$NODE $HERE/viewer-test.js >/dev/null"
+check "README documents wp help and rt in both languages" "[[ \$(grep -c '| .wp help. |' README.md) -eq 2 && \$(grep -c 'rt <key>' README.md) -ge 2 ]]"
 
 # --- plugin ---
 check "marketplace.json lists the plugin with source ./" "python3 -c \"import json;d=json.load(open('.claude-plugin/marketplace.json'));assert d['name']=='wallpainter' and d['plugins'][0]['name']=='wallpainter' and d['plugins'][0]['source']=='./'\""
