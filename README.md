@@ -222,6 +222,7 @@ The event format is documented in `skills/wallpainter/SKILL.md`, section 4.
 | `skills/wallpainter/references/commands.md` | The user command table, loaded on demand. |
 | `skills/wallpainter/scripts/wp.sh` | Helper: fresh codes, validated append. |
 | `skills/wallpainter/assets/index.html` | The board viewer, copied into each project. |
+| `assets/` | Logo (`logo-dark.svg`, `logo-light.svg`), `favicon.svg` and `assets/social-preview.png` (1280x640, upload under Settings → Social preview). |
 | `LICENSE` | PolyForm Noncommercial 1.0.0. |
 
 ## License
@@ -454,6 +455,7 @@ Das Ereignisformat ist in `skills/wallpainter/SKILL.md`, Abschnitt 4, dokumentie
 | `skills/wallpainter/references/commands.md` | Die Befehlstabelle, bei Bedarf geladen. |
 | `skills/wallpainter/scripts/wp.sh` | Helfer: frische Codes, geprüftes Anhängen. |
 | `skills/wallpainter/assets/index.html` | Der Board-Viewer, in jedes Projekt kopiert. |
+| `assets/` | Logo (`logo-dark.svg`, `logo-light.svg`), `favicon.svg` und `assets/social-preview.png` (1280x640, Upload unter Settings → Social preview). |
 | `LICENSE` | PolyForm Noncommercial 1.0.0. |
 
 ## Lizenz
