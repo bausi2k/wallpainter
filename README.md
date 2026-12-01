@@ -6,7 +6,7 @@
 
 **Stop the wall of text.** Wallpainter is an [Agent Skill](https://agentskills.io) (`skills/wallpainter/`) that you hand to a coding agent (Claude Code, Codex, Gemini CLI, Antigravity, Cursor, ...). It tells the agent to explain its work on a visual, local HTML board instead of in long chat messages.
 
-[![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bausi2k)
+<a href="https://www.buymeacoffee.com/bausi2k"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="36"></a>
 
 ## The problem
 
@@ -227,7 +227,7 @@ The event format is documented in `skills/wallpainter/SKILL.md`, section 4.
 
 [PolyForm Noncommercial 1.0.0](LICENSE): free for personal, research, educational and other noncommercial use. Commercial use is not permitted.
 
-[![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bausi2k)
+<a href="https://www.buymeacoffee.com/bausi2k"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="36"></a>
 
 ---
 
@@ -237,7 +237,7 @@ The event format is documented in `skills/wallpainter/SKILL.md`, section 4.
 
 **Schluss mit der Textwand.** Wallpainter ist ein [Agent Skill](https://agentskills.io) (`skills/wallpainter/`), den Du einem Coding-Agenten gibst (Claude Code, Codex, Gemini CLI, Antigravity, Cursor, ...). Er weist den Agenten an, seine Arbeit auf einem visuellen, lokalen HTML-Board zu erklären statt in langen Chat-Nachrichten.
 
-[![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bausi2k)
+<a href="https://www.buymeacoffee.com/bausi2k"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="36"></a>
 
 ## Das Problem
 
@@ -458,4 +458,4 @@ Das Ereignisformat ist in `skills/wallpainter/SKILL.md`, Abschnitt 4, dokumentie
 
 [PolyForm Noncommercial 1.0.0](LICENSE): frei für private, Forschungs-, Bildungs- und andere nichtkommerzielle Nutzung. Kommerzielle Nutzung ist nicht erlaubt.
 
-[![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bausi2k)
+<a href="https://www.buymeacoffee.com/bausi2k"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="36"></a>
