@@ -2,31 +2,31 @@
 <title>Wallpainter</title>
 <rect x="1" y="1" width="638" height="198" rx="16" fill="#ffffff" stroke="#d2d2d7" stroke-width="2"/>
 <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">
-<rect x="126" y="35" width="22" height="22" rx="5.5" fill="#0071e3"/>
-<text x="137" y="50.5" font-size="12" fill="#ffffff" opacity="0.95">W</text>
-<rect x="230" y="35" width="22" height="22" rx="5.5" fill="#0071e3"/>
-<text x="241" y="50.5" font-size="12" fill="#ffffff" opacity="0.95">P</text>
-<rect x="126" y="61" width="22" height="22" rx="5.5" fill="#248a3d"/>
-<text x="137" y="76.5" font-size="12" fill="#ffffff" opacity="0.95">A</text>
-<rect x="230" y="61" width="22" height="22" rx="5.5" fill="#248a3d"/>
-<text x="241" y="76.5" font-size="12" fill="#ffffff" opacity="0.95">E</text>
-<rect x="126" y="87" width="22" height="22" rx="5.5" fill="#b25000"/>
-<text x="137" y="102.5" font-size="12" fill="#ffffff" opacity="0.95">R</text>
-<rect x="178" y="87" width="22" height="22" rx="5.5" fill="#b25000"/>
-<text x="189" y="102.5" font-size="12" fill="#ffffff" opacity="0.95">A</text>
-<rect x="230" y="87" width="22" height="22" rx="5.5" fill="#b25000"/>
-<text x="241" y="102.5" font-size="12" fill="#ffffff" opacity="0.95">L</text>
-<rect x="126" y="113" width="22" height="22" rx="5.5" fill="#d70015"/>
-<text x="137" y="128.5" font-size="12" fill="#ffffff" opacity="0.95">P</text>
-<rect x="178" y="113" width="22" height="22" rx="5.5" fill="#d70015"/>
-<text x="189" y="128.5" font-size="12" fill="#ffffff" opacity="0.95">I</text>
-<rect x="230" y="113" width="22" height="22" rx="5.5" fill="#d70015"/>
-<text x="241" y="128.5" font-size="12" fill="#ffffff" opacity="0.95">T</text>
-<rect x="152" y="139" width="22" height="22" rx="5.5" fill="#0071e3"/>
-<text x="163" y="154.5" font-size="12" fill="#ffffff" opacity="0.95">R</text>
-<rect x="204" y="139" width="22" height="22" rx="5.5" fill="#0071e3"/>
-<text x="215" y="154.5" font-size="12" fill="#ffffff" opacity="0.95">A</text>
+<rect x="46" y="35" width="22" height="22" rx="5.5" fill="#0071e3"/>
+<text x="57" y="50.5" font-size="12" fill="#ffffff" opacity="0.95">W</text>
+<rect x="150" y="35" width="22" height="22" rx="5.5" fill="#0071e3"/>
+<text x="161" y="50.5" font-size="12" fill="#ffffff" opacity="0.95">P</text>
+<rect x="46" y="61" width="22" height="22" rx="5.5" fill="#248a3d"/>
+<text x="57" y="76.5" font-size="12" fill="#ffffff" opacity="0.95">A</text>
+<rect x="150" y="61" width="22" height="22" rx="5.5" fill="#248a3d"/>
+<text x="161" y="76.5" font-size="12" fill="#ffffff" opacity="0.95">E</text>
+<rect x="46" y="87" width="22" height="22" rx="5.5" fill="#b25000"/>
+<text x="57" y="102.5" font-size="12" fill="#ffffff" opacity="0.95">R</text>
+<rect x="98" y="87" width="22" height="22" rx="5.5" fill="#b25000"/>
+<text x="109" y="102.5" font-size="12" fill="#ffffff" opacity="0.95">A</text>
+<rect x="150" y="87" width="22" height="22" rx="5.5" fill="#b25000"/>
+<text x="161" y="102.5" font-size="12" fill="#ffffff" opacity="0.95">L</text>
+<rect x="46" y="113" width="22" height="22" rx="5.5" fill="#d70015"/>
+<text x="57" y="128.5" font-size="12" fill="#ffffff" opacity="0.95">P</text>
+<rect x="98" y="113" width="22" height="22" rx="5.5" fill="#d70015"/>
+<text x="109" y="128.5" font-size="12" fill="#ffffff" opacity="0.95">I</text>
+<rect x="150" y="113" width="22" height="22" rx="5.5" fill="#d70015"/>
+<text x="161" y="128.5" font-size="12" fill="#ffffff" opacity="0.95">T</text>
+<rect x="72" y="139" width="22" height="22" rx="5.5" fill="#0071e3"/>
+<text x="83" y="154.5" font-size="12" fill="#ffffff" opacity="0.95">R</text>
+<rect x="124" y="139" width="22" height="22" rx="5.5" fill="#0071e3"/>
+<text x="135" y="154.5" font-size="12" fill="#ffffff" opacity="0.95">A</text>
 </g>
-<text x="294" y="100" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" font-size="46" letter-spacing="-1" fill="#1d1d1f">wallpainter</text>
-<text x="297" y="137" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="600" font-size="14" fill="#6e6e73">the wall of text becomes a board</text>
+<text x="214" y="100" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" font-size="46" letter-spacing="-1" fill="#1d1d1f">wallpainter</text>
+<text x="217" y="137" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="600" font-size="14" fill="#6e6e73">the wall of text becomes a board</text>
 </svg>
