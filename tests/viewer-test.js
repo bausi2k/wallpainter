@@ -21,7 +21,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(`${definitions}
-globalThis.api = { fold, renderCommands: typeof renderCommands === "function" ? renderCommands : null, renderRoutines: typeof renderRoutines === "function" ? renderRoutines : null, renderOverview, setModel: (m) => { model = m; lastKey = "x"; } };`, sandbox);
+globalThis.api = { fold, renderCommands: typeof renderCommands === "function" ? renderCommands : null, renderRoutines: typeof renderRoutines === "function" ? renderRoutines : null, renderOverview, treeNodes, renderTabs, setHideDone: (v) => { hideDone = v; }, setModel: (m) => { model = m; lastKey = "x"; } };`, sandbox);
 const api = sandbox.api;
 
 let fails = 0;
@@ -97,6 +97,69 @@ check("the overview shows both cards", () => {
   board("de");
   const out = api.renderOverview();
   return out.includes('id="commands"') && out.includes('id="routines"');
+});
+
+// --- hide finished topics (default on) ---
+const topic = (id, title, from) => ({ t: "topic", id, title, close: id.toLowerCase().padEnd(4, "0"), qa: id.toLowerCase().padEnd(4, "1"), ...(from ? { from } : {}) });
+const done = (id) => ({ t: "status", in: id, s: "done" });
+const refs = () => api.treeNodes().map((n) => n.ref).join();
+
+check("finished topics are hidden in the tree by default", () => {
+  board("de", topic("T2", "a", "T1"), topic("T3", "b", "T1"), done("T2"));
+  api.setHideDone(true);
+  return refs() === "T1,T3";
+});
+check("with the toggle off every topic is shown", () => {
+  board("de", topic("T2", "a", "T1"), topic("T3", "b", "T1"), done("T2"));
+  api.setHideDone(false);
+  return refs() === "T1,T2,T3";
+});
+check("a finished topic with an open sub-topic stays visible", () => {
+  board("de", topic("T2", "a", "T1"), topic("T4", "c", "T2"), done("T2"));
+  api.setHideDone(true);
+  return refs() === "T1,T2,T4";
+});
+check("a finished topic whose sub-topics are all finished is hidden with them", () => {
+  board("de", topic("T2", "a", "T1"), topic("T4", "c", "T2"), done("T4"), done("T2"));
+  api.setHideDone(true);
+  return refs() === "T1";
+});
+check("dropped topics count as finished", () => {
+  board("de", topic("T2", "a", "T1"), { t: "status", in: "T2", s: "dropped" });
+  api.setHideDone(true);
+  return refs() === "T1";
+});
+check("a finished topic has no tab unless it is the current one", () => {
+  board("de", topic("T2", "a", "T1"), done("T2"));
+  api.setHideDone(true);
+  return !api.renderTabs("overview").includes("#T2") && api.renderTabs("T2").includes("#T2");
+});
+check("with the toggle off finished topics keep their tabs", () => {
+  board("de", topic("T2", "a", "T1"), done("T2"));
+  api.setHideDone(false);
+  return api.renderTabs("overview").includes("#T2");
+});
+check("the overview counts finished topics with a show button (German)", () => {
+  board("de", topic("T2", "a", "T1"), topic("T3", "b", "T1"), done("T2"), done("T3"));
+  api.setHideDone(true);
+  const out = api.renderOverview();
+  return out.includes("2 erledigt") && out.includes("anzeigen") && out.includes("data-toggle-done");
+});
+check("the button offers to hide again when finished topics are shown", () => {
+  board("de", topic("T2", "a", "T1"), done("T2"));
+  api.setHideDone(false);
+  return api.renderOverview().includes("ausblenden");
+});
+check("English boards say done and show", () => {
+  board("en", topic("T2", "a", "T1"), done("T2"));
+  api.setHideDone(true);
+  const out = api.renderOverview();
+  return out.includes("1 done") && out.includes("show");
+});
+check("no finished topics: no toggle line", () => {
+  board("de", topic("T2", "a", "T1"));
+  api.setHideDone(true);
+  return !api.renderOverview().includes("data-toggle-done");
 });
 
 function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }

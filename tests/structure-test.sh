@@ -115,6 +115,10 @@ check "viewer shows the Commands and Routines cards" "grep -q 'id=\"commands\"' 
 check "viewer logic tests pass" "$NODE $HERE/viewer-test.js >/dev/null"
 check "README documents wp help and rt in both languages" "[[ \$(grep -c '| .wp help. |' README.md) -eq 2 && \$(grep -c 'rt <key>' README.md) -ge 2 ]]"
 
+# --- hide finished topics ---
+check "viewer has the finished-topics toggle with a stored choice" "grep -q 'data-toggle-done' $VIEWER && grep -q 'wp-hide-done' $VIEWER"
+check "README explains hiding finished topics in both languages" "grep -q 'n done · show' README.md && grep -q 'n erledigt · anzeigen' README.md"
+
 # --- plugin ---
 check "marketplace.json lists the plugin with source ./" "python3 -c \"import json;d=json.load(open('.claude-plugin/marketplace.json'));assert d['name']=='wallpainter' and d['plugins'][0]['name']=='wallpainter' and d['plugins'][0]['source']=='./'\""
 check "hooks.json registers a SessionStart hook" "python3 -c \"import json;d=json.load(open('hooks/hooks.json'));c=d['hooks']['SessionStart'][0]['hooks'][0]['command'];assert c.count('hooks/session-start.sh')==1 and 'CLAUDE_PLUGIN_ROOT' in c\""
