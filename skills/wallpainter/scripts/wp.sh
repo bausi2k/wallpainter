@@ -99,7 +99,7 @@ if [ "$cmd" = version ]; then
     echo "up to date"
   else
     echo "update available"
-    echo "update (run it yourself, then type /wallpainter): D=\"$skill_dir\"; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v$latest/skills/wallpainter; for f in SKILL.md scripts/wp.sh assets/index.html; do mkdir -p \"\$D/\$(dirname \$f)\" && curl -fsSL \"\$U/\$f\" -o \"\$D/\$f\"; done"
+    echo "update (run it yourself, then type /wallpainter): D=\"$skill_dir\"; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v$latest/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p \"\$D/\$(dirname \$f)\" && curl -fsSL \"\$U/\$f\" -o \"\$D/\$f\"; done"
   fi
   exit 0
 fi

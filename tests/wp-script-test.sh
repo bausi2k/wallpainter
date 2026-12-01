@@ -67,7 +67,7 @@ check "version: exits 0" "[[ $rc -eq 0 ]]"
 check "version: reports the installed version" "[[ '$out' == *'installed: 2.1.0'* ]]"
 check "version: finds the highest tag (2.10.0 beats 2.9.0)" "[[ '$out' == *'latest: 2.10.0'* ]]"
 check "version: says an update is available" "[[ '$out' == *'update available'* ]]"
-check "version: prints the update command with the latest tag" "[[ '$out' == *'v2.10.0/skills/wallpainter'* && '$out' == *'for f in SKILL.md scripts/wp.sh assets/index.html'* ]]"
+check "version: prints the update command with the latest tag" "[[ '$out' == *'v2.10.0/skills/wallpainter'* && '$out' == *'for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html'* ]]"
 check "version: does not change the skill folder" "[[ \$(cat $SK/SKILL.md $SK/assets/index.html | cksum) == '$sum_before' ]]"
 
 printf 'x\nSkill version: 2.10.0 · License\n' > $SK/SKILL.md

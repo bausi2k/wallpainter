@@ -6,6 +6,7 @@ cd "${1:-$HERE/..}" || exit 1
 
 SKILL=skills/wallpainter/SKILL.md
 VIEWER=skills/wallpainter/assets/index.html
+COMMANDS=skills/wallpainter/references/commands.md
 VERSION=$(sed -n 's/^Skill version: \([0-9.]*\).*/\1/p' $SKILL | head -1)
 RAW=https://raw.githubusercontent.com/bausi2k/wallpainter/v$VERSION/
 fails=0
@@ -58,7 +59,7 @@ check "active sub-topics stay open and are named" "sed -n '/^### Close codes/,/^
 check "new-topic keyword with parent is documented" "grep -q 'neu T2 - ' $SKILL"
 check "protocol forbids hand-typed codes" "grep -qi 'never type codes by hand' $SKILL"
 check "own code differs from the option codes" "grep -qi 'own code.*differ' $SKILL"
-check "wp version is listed and never run by the agent" "grep -q '| .wp version. |' $SKILL && grep -qi 'never run the update' $SKILL"
+check "wp version is listed and never run by the agent" "grep -q '| .wp version. |' $COMMANDS && grep -qi 'never run the update' $COMMANDS"
 
 # --- chat format ---
 check "chat: no bullets, tables or summaries" "section 9 10 | grep -qi 'no bullet'"
@@ -90,10 +91,18 @@ check "README says what is not verified" "sed -n '/^## Availability/,/^## /p' RE
 check "README documents the plugin install" "grep -q 'plugin marketplace add bausi2k/wallpainter' README.md"
 check "README is bilingual with matching parts (English first)" "python3 $HERE/readme-parity.py README.md > /dev/null"
 
+# --- commands live in a reference file ---
+check "commands.md exists and holds the command table" "[[ -f $COMMANDS ]] && grep -q '| Command | Effect |' $COMMANDS"
+check "SKILL.md has no command table, only the list and a pointer" "! grep -q '| Command | Effect |' $SKILL && grep -q 'references/commands.md' $SKILL"
+names_all_commands() { local c; for c in "wp off" "wp on" "wp open" "wp new" "focus" "wp show" "wp help" "wp version" "rt"; do grep -q "\`$c" $SKILL || return 1; done; }
+check "SKILL.md names every command" "names_all_commands"
+check "every install and update command also fetches references/commands.md" "[[ \$(grep -c 'for f in SKILL.md' README.md) -eq \$(grep 'for f in SKILL.md' README.md | grep -c 'references/commands.md') ]] && grep 'for f in SKILL.md' skills/wallpainter/scripts/wp.sh | grep -q 'references/commands.md'"
+check "SKILL.md file list mentions references/commands.md" "sed -n 11p $SKILL | grep -q 'references/commands.md'"
+
 # --- wp show ---
-check "protocol lists wp show" "grep -q '| .wp show. |' $SKILL && grep -q 'wp.sh serve' $SKILL"
-check "wp show opens the board in its own tab of the embedded browser" "grep '| .wp show. |' $SKILL | grep -qi 'own tab'"
-check "wp show falls back to the system browser" "grep '| .wp show. |' $SKILL | grep -qi 'system browser'"
+check "protocol lists wp show" "grep -q '| .wp show. |' $COMMANDS && grep -q 'wp.sh serve' $COMMANDS"
+check "wp show opens the board in its own tab of the embedded browser" "grep '| .wp show. |' $COMMANDS | grep -qi 'own tab'"
+check "wp show falls back to the system browser" "grep '| .wp show. |' $COMMANDS | grep -qi 'system browser'"
 check "README lists wp show in both languages" "[[ \$(grep -c '| .wp show. |' README.md) -eq 2 ]]"
 
 # --- comments without a topic (kom) ---
@@ -106,11 +115,11 @@ check "comments: Eingang does not count as an open topic" "section 7 8 | grep -q
 check "README documents kom in both languages" "[[ \$(grep -c 'kom - ' README.md) -ge 2 ]]"
 
 # --- command list and routines ---
-check "protocol lists wp help and points to the Commands card" "grep '| .wp help. |' $SKILL | grep -q 'Commands'"
-check "routines: rt save, run and delete are documented" "grep -q 'rt <key> - <text>' $SKILL && grep -q 'rt del <key>' $SKILL"
+check "protocol lists wp help and points to the Commands card" "grep '| .wp help. |' $COMMANDS | grep -q 'Commands'"
+check "routines: rt save, run and delete are documented" "grep -q 'rt <key> - <text>' $COMMANDS && grep -q 'rt del <key>' $COMMANDS"
 check "routines: events routine and routine-del are in the event reference" "grep -q '| .routine. |' $SKILL && grep -q '| .routine-del. |' $SKILL"
-check "routines: built-in up runs wp version" "grep -q 'rt <key> - <text>' $SKILL && grep '| .rt <key> - <text>. |' $SKILL | grep -q 'wp version'"
-check "routines: text comes only from the user" "grep '| .rt <key> - <text>. |' $SKILL | grep -qi 'only from the user'"
+check "routines: built-in up runs wp version" "grep -q 'rt <key> - <text>' $COMMANDS && grep '| .rt <key> - <text>. |' $COMMANDS | grep -q 'wp version'"
+check "routines: text comes only from the user" "grep '| .rt <key> - <text>. |' $COMMANDS | grep -qi 'only from the user'"
 check "viewer shows the Commands and Routines cards" "grep -q 'id=\"commands\"' $VIEWER && grep -q 'id=\"routines\"' $VIEWER"
 check "viewer logic tests pass" "$NODE $HERE/viewer-test.js >/dev/null"
 check "README documents wp help and rt in both languages" "[[ \$(grep -c '| .wp help. |' README.md) -eq 2 && \$(grep -c 'rt <key>' README.md) -ge 2 ]]"

@@ -6,9 +6,9 @@ license: PolyForm-Noncommercial-1.0.0
 
 # Wallpainter — visual, token-lean conversation protocol for coding agents
 
-Skill version: 2.16.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
+Skill version: 2.17.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
 
-> Files: this `SKILL.md` (the protocol), `scripts/wp.sh` (helper) and `assets/index.html` (the viewer). Copy both into each project with the command in §3; never read them into context.
+> Files: this `SKILL.md` (the protocol), `references/commands.md` (user commands), `scripts/wp.sh` (helper) and `assets/index.html` (the viewer). Copy the helper and the viewer into each project with the command in §3; never read them into context.
 > Chat is linear, problems are a graph: the board is a local page with a topic tree, one tab per topic and ranked next steps. You write data events, never markup.
 
 ## 0. Rules at a glance
@@ -27,19 +27,7 @@ Answer in chat when the reply is short (a fact, a yes/no) or the user typed `wp 
 
 When unsure whether the reply fits in 5 lines, use the board: a long chat reply is never the fallback.
 
-User commands (case-insensitive, anywhere in a message):
-
-| Command | Effect |
-|---|---|
-| `wp off` / `wp on` | Pause or resume the protocol. |
-| `wp` | Reprint open decisions and the next list in chat (§9 format). |
-| `wp open` | Open the board in the system browser (§3, step 4). |
-| `wp new <title>` | Archive the board (rename `state.js` to `state-<YYYYMMDD-HHMM>.js`), start a fresh one. |
-| `focus T3` | Make T3 the current topic. |
-| `wp show` | Run `.wallpainter/wp.sh serve`, open the printed URL in its own tab of the embedded browser (`preview_start` with `url`) and remember the `tabId`; without one, use the system browser. |
-| `wp help` | Point to the **Commands** card in the overview; chat gets one line. |
-| `rt <key> - <text>` | Save a routine (`routine` event); `<key>` is the user's own short word, no 4-hex code, text only from the user. `rt <key>` runs its text as a task, `rt del <key>` removes it (`routine-del`). `up` is built in: `wp version`. |
-| `wp version` | Run `.wallpainter/wp.sh version <skill-dir>`; report installed vs. newest in one line and show the printed update command. Never run the update yourself; the user runs it, then types `/wallpainter`. |
+User commands (case-insensitive, anywhere in a message): `wp off`, `wp on`, `wp`, `wp open`, `wp new <title>`, `focus T3`, `wp show`, `wp help`, `rt <key> - <text>`, `wp version`. When one appears, read `references/commands.md` for its effect.
 
 ## 3. Setup (once per project)
 
