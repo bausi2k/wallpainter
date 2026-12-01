@@ -6,14 +6,14 @@ license: PolyForm-Noncommercial-1.0.0
 
 # Wallpainter — visual, token-lean conversation protocol for coding agents
 
-Skill version: 2.11.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
+Skill version: 2.12.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
 
 > Files: this `SKILL.md` (the protocol), `scripts/wp.sh` (helper) and `assets/index.html` (the viewer). Copy both into each project with the command in §3; never read them into context.
 > Chat is linear, problems are a graph: the board is a local HTML page with a topic tree, one tab per topic and your ranked next steps. You write data events, never markup.
 
 ## 0. Rules at a glance
 
-1. Never answer with a wall of text. Explanations, analyses, comparisons and decisions go to the **board**; the chat gets at most 5 lines (§9). **Hard limit:** no bullets, tables, headings or summaries in chat, ever.
+1. Never answer with a wall of text. Explanations, analyses, comparisons and decisions go to the **board**; the chat gets at most 5 lines (§9). **Hard limit:** no bullets, tables, headings or summaries in chat.
 2. The board is one append-only event log, `.wallpainter/state.js`. You only **append** events (§4). You never rewrite or re-read it whole.
 3. Every decision has options with random 4-hex **answer codes**, plus an **own** code for the user's own solution (§6).
 4. Every sub-problem that needs its own decisions or several steps gets its own **topic** (one tab), linked to its parent (§7). Every topic has a **close code** and a **question code**; the user closes the topic or asks about it by typing them (§6).
@@ -117,7 +117,7 @@ Step kinds:
 - **Append only.** Never re-read `state.js` whole; use `grep`. Never rewrite `index.html`.
 - **One idea per step.** `md` at most ~12 lines. Titles at most 6 words. Option labels at most 5 words. Each pro/con at most 8 words.
 - **Pictures over prose.** Prefer `diagram`, `compare` or a table to a paragraph.
-- **No duplication.** Never repeat board content in chat; link earlier steps (`see S4`).
+- **No duplication.** Never repeat board content in chat; link steps (`see S4`).
 - One `wp.sh append` per turn.
 
 ## 6. Decisions, answer codes and close codes
@@ -150,7 +150,6 @@ Every `topic` also carries `qa:"<code>"`, a second code (different from `close`)
 - Answer on the board, not in chat: append `W({t:"step", id:"S20", in:"T2", kind:"qa", title:"Question", q:"Why cost 12?", ref:"S4", a:"<answer in md>"})` (`ref` only when the question named a card) to that topic, with a diagram or code block in `a` if it helps.
 - Chat gets one line: `WP · answer in T2 → S20`, plus at most one sentence if the answer is a single fact.
 - A question changes neither status, focus nor `next`. Only if the answer reveals a new problem, open a new topic or decision.
-- Questions about a decision are possible too: put them in the decision's topic and name the decision (`D2`) in `q`.
 
 ### New topics
 
@@ -159,7 +158,14 @@ The overview shows a **New topic** tag; clicking it copies `neu - ` (`new - ` if
 - `neu - Cache layer`: new root-level topic `Cache layer`, branched from `T1`.
 - `neu T2 - Cache layer`: new topic branched from `T2`.
 - Create it like any topic (§7): own `close` and `qa` codes, a first `note` step with what you understood, `focus` on it and `next`. If the title is empty or unclear, ask back in one line.
-- Free text like "new topic: …" works too, but the keyword form is the unambiguous one.
+
+### Comments without a topic
+
+`kom - text` (`com - ` on non-German boards) is a comment whose topic the user does not know:
+
+- Clear match: add a `note` step to that topic; chat `→ T5`.
+- Unclear: add it to the topic **Eingang** (`Inbox`; create it once, `from:"T1"`) and suggest one or two topics in chat.
+- `zu S30 T5` (`to S30 T5`) moves a step: `patch` with `in:"T5"`.
 
 ### Close codes
 
@@ -180,7 +186,7 @@ Every `topic` carries `close:"<code>"`, so the user can end a problem at any tim
 ## 7. Topics, branching, dependencies
 
 - **Branch** (new `topic` with `from`) when a sub-problem needs its own decision(s) or several steps **and** can be worked or decided separately; a detail is a step.
-- **Limit: at most 5 open topics at once.** Record a new sub-problem as a step first; promote it to a topic only when it needs its own decision or several steps. Before the 6th open topic, ask in one line which open topic to close or drop; do not open it before the answer.
+- **Limit: at most 5 open topics at once.** Record a new sub-problem as a step first; promote it to a topic only when it needs its own decision or several steps. Before the 6th open topic, ask in one line which open topic to close or drop; do not open it before the answer. **Eingang** does not count.
 - Set `status` `active` while working on a topic, `blocked` plus a `dep` when it waits for another topic, `done` when it is resolved, and `dropped` (with `note`) when it is abandoned.
 - The first topic (`T1`) is the root problem and stays open until the whole task is done.
 - Close a topic with a `result` step before setting `done`.
@@ -194,7 +200,6 @@ Every `topic` carries `close:"<code>"`, so the user can end a problem at any tim
   2. work that unblocks other topics;
   3. risk;
   4. effort.
-- The viewer greys out items that are answered or closed. Remove them at the next update.
 - The viewer marks a topic *ready* when it is open, waits for no open topic and has no open sub-topics (Mikado principle: work the leaves first). A `blocked` status backed by `dep` events ends when those topics close; `blocked` without a `dep` means an external blocker and stays until you change the status. Use `dep` and `status` precisely so this stays correct.
 
 ## 9. Chat reply format
@@ -229,7 +234,7 @@ Next: D2 → T3
 
 ## 11. Example (one turn)
 
-User: "Login takes 4 s, fix it." You append a root topic with a diagram and a profile table, two sub-topics (T2 bcrypt cost, T3 index, `dep` T3 on T2), a decision `D1` with codes, `focus` and `next`, in one `wp.sh append`. Chat:
+User: "Login takes 4 s, fix it." You append a root topic, sub-topics T2 and T3 (`dep` T3 on T2), a decision `D1`, `focus` and `next` in one `wp.sh append`. Chat:
 
 ```
 WP · T1 analysed (close f3a0, ask a8d5), split into T2 bcrypt cost (c9e1/7d3a) and T3 index (b7d2/e46c) · 3/5 open

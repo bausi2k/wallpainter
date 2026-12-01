@@ -95,6 +95,15 @@ check "wp show opens the board in its own tab of the embedded browser" "grep '| 
 check "wp show falls back to the system browser" "grep '| .wp show. |' $SKILL | grep -qi 'system browser'"
 check "README lists wp show in both languages" "[[ \$(grep -c '| .wp show. |' README.md) -eq 2 ]]"
 
+# --- comments without a topic (kom) ---
+comments() { sed -n '/^### Comments/,/^### Close codes/p' $SKILL; }
+check "comments: kom keyword documented with its English form" "comments | grep -q 'kom - ' && comments | grep -q 'com - '"
+check "comments: a clear match goes to that topic" "comments | grep -qi 'clear' && comments | grep -qi 'that topic'"
+check "comments: an unclear one goes to the Eingang topic with a suggestion" "comments | grep -q 'Eingang' && comments | grep -qi 'suggest'"
+check "comments: zu moves a step with a patch" "comments | grep -q 'zu S' && comments | grep -q 'patch'"
+check "comments: Eingang does not count as an open topic" "section 7 8 | grep -qi 'Eingang' && section 7 8 | grep -qi 'not count'"
+check "README documents kom in both languages" "[[ \$(grep -c 'kom - ' README.md) -ge 2 ]]"
+
 # --- plugin ---
 check "marketplace.json lists the plugin with source ./" "python3 -c \"import json;d=json.load(open('.claude-plugin/marketplace.json'));assert d['name']=='wallpainter' and d['plugins'][0]['name']=='wallpainter' and d['plugins'][0]['source']=='./'\""
 check "hooks.json registers a SessionStart hook" "python3 -c \"import json;d=json.load(open('hooks/hooks.json'));c=d['hooks']['SessionStart'][0]['hooks'][0]['command'];assert c.count('hooks/session-start.sh')==1 and 'CLAUDE_PLUGIN_ROOT' in c\""
