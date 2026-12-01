@@ -123,6 +123,7 @@ check "README explains hiding finished topics in both languages" "grep -q 'n don
 check "logo files exist and are valid XML" "python3 -c \"import xml.dom.minidom as m;[m.parse(f) for f in ('assets/logo-dark.svg','assets/logo-light.svg','assets/favicon.svg')]\""
 check "logo files stay outside the skill folder and under 20 KB" "[[ ! -e skills/wallpainter/assets/logo-dark.svg ]] && (( \$(wc -c < assets/logo-dark.svg) < 20000 && \$(wc -c < assets/logo-light.svg) < 20000 ))"
 check "README shows the logo for dark and light mode" "grep -q 'assets/logo-dark.svg' README.md && grep -q 'assets/logo-light.svg' README.md && grep -q 'prefers-color-scheme: dark' README.md"
+check "banner is the lockup: wordmark, no loose rotated letters" "grep -q '>wallpainter<' assets/logo-dark.svg && grep -q '>wallpainter<' assets/logo-light.svg && ! grep -q 'rotate(' assets/logo-dark.svg && ! grep -q 'rotate(' assets/logo-light.svg"
 check "viewer has an inline favicon" "grep -q 'rel=\"icon\"' $VIEWER"
 
 # --- approvals and end-of-turn reason ---
