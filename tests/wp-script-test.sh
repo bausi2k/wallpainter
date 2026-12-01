@@ -38,6 +38,16 @@ check "answer events may reuse existing codes" "[[ $rc -eq 0 ]] && grep -q 't:\"
 printf 'W({"t": "topic", "id": "T9", "title": "j", "close": "1a2b", "qa": "3c4d"})\n' | sh $WP append $T/state.js >/dev/null 2>&1; rc=$?
 check "JSON-style events are accepted" "[[ $rc -eq 0 ]]"
 
+# --- timestamps ---
+before_lines=$(wc -l < $T/state.js)
+cp $T/state.js $T/pre.js
+printf 'W({t:"step", id:"S7", in:"T2", kind:"note", title:"n", md:"x"})\nW({"t": "next", "items": []})\n' | sh $WP append $T/state.js >/dev/null 2>&1
+check "append stamps every new event with a UTC ts" "[[ \$(tail -n 2 $T/state.js | grep -c '\"ts\":\"20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z\"') -eq 2 ]]"
+check "stamped events stay valid JavaScript" "{ echo 'function W(){}'; cat $T/state.js; } > $T/stamped.js && node --check $T/stamped.js"
+check "older lines are not rewritten" "cmp -s <(head -n $before_lines $T/state.js) $T/pre.js"
+printf 'W({t:"step", id:"S8", in:"T2", kind:"note", title:"n", md:"x", ts:"2020-01-01T00:00:00Z"})\n' | sh $WP append $T/state.js >/dev/null 2>&1
+check "an event that already has a ts keeps it" "tail -n 1 $T/state.js | grep -q '2020-01-01T00:00:00Z' && [[ \$(tail -n 1 $T/state.js | grep -o 'ts' | wc -l) -eq 1 ]]"
+
 # --- strict code shape ---
 cp $T/state.js $T/strict-before.js
 for bad in 'ad0fx' 'zzzz' 'AB12' 'abc'; do

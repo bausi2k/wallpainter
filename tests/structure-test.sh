@@ -99,6 +99,10 @@ check "SKILL.md names every command" "names_all_commands"
 check "every install and update command also fetches references/commands.md" "[[ \$(grep -c 'for f in SKILL.md' README.md) -eq \$(grep 'for f in SKILL.md' README.md | grep -c 'references/commands.md') ]] && grep 'for f in SKILL.md' skills/wallpainter/scripts/wp.sh | grep -q 'references/commands.md'"
 check "SKILL.md file list mentions references/commands.md" "sed -n 11p $SKILL | grep -q 'references/commands.md'"
 
+# --- timestamps ---
+check "wp.sh append stamps ts and the protocol says the agent never writes it" "grep -q 'stamp' skills/wallpainter/scripts/wp.sh && grep -q 'never write .ts. yourself' $SKILL"
+check "README documents the timestamps in both languages" "[[ \$(grep -c 'UTC' README.md) -ge 2 ]]"
+
 # --- wp show ---
 check "protocol lists wp show" "grep -q '| .wp show. |' $COMMANDS && grep -q 'wp.sh serve' $COMMANDS"
 check "wp show opens the board in its own tab of the embedded browser" "grep '| .wp show. |' $COMMANDS | grep -qi 'own tab'"
