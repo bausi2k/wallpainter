@@ -119,6 +119,12 @@ check "README documents wp help and rt in both languages" "[[ \$(grep -c '| .wp 
 check "viewer has the finished-topics toggle with a stored choice" "grep -q 'data-toggle-done' $VIEWER && grep -q 'wp-hide-done' $VIEWER"
 check "README explains hiding finished topics in both languages" "grep -q 'n done · show' README.md && grep -q 'n erledigt · anzeigen' README.md"
 
+# --- logo ---
+check "logo files exist and are valid XML" "python3 -c \"import xml.dom.minidom as m;[m.parse(f) for f in ('assets/logo-dark.svg','assets/logo-light.svg','assets/favicon.svg')]\""
+check "logo files stay outside the skill folder and under 20 KB" "[[ ! -e skills/wallpainter/assets/logo-dark.svg ]] && (( \$(wc -c < assets/logo-dark.svg) < 20000 && \$(wc -c < assets/logo-light.svg) < 20000 ))"
+check "README shows the logo for dark and light mode" "grep -q 'assets/logo-dark.svg' README.md && grep -q 'assets/logo-light.svg' README.md && grep -q 'prefers-color-scheme: dark' README.md"
+check "viewer has an inline favicon" "grep -q 'rel=\"icon\"' $VIEWER"
+
 # --- plugin ---
 check "marketplace.json lists the plugin with source ./" "python3 -c \"import json;d=json.load(open('.claude-plugin/marketplace.json'));assert d['name']=='wallpainter' and d['plugins'][0]['name']=='wallpainter' and d['plugins'][0]['source']=='./'\""
 check "hooks.json registers a SessionStart hook" "python3 -c \"import json;d=json.load(open('hooks/hooks.json'));c=d['hooks']['SessionStart'][0]['hooks'][0]['command'];assert c.count('hooks/session-start.sh')==1 and 'CLAUDE_PLUGIN_ROOT' in c\""
