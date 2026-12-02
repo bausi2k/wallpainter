@@ -103,6 +103,10 @@ check "SKILL.md file list mentions references/commands.md" "sed -n 11p $SKILL | 
 check "wp.sh append stamps ts and the protocol says the agent never writes it" "grep -q 'stamp' skills/wallpainter/scripts/wp.sh && grep -q 'never write .ts. yourself' $SKILL"
 check "README documents the timestamps in both languages" "[[ \$(grep -c 'UTC' README.md) -ge 2 ]]"
 
+# --- social preview ---
+check "social preview is a 1280x640 PNG under 200 KB" "[[ \$(file assets/social-preview.png) == *'1280 x 640'* ]] && (( \$(wc -c < assets/social-preview.png) < 200000 ))"
+check "README lists the social preview in both languages" "[[ \$(grep -c 'assets/social-preview.png' README.md) -ge 2 ]]"
+
 # --- wp show ---
 check "protocol lists wp show" "grep -q '| .wp show. |' $COMMANDS && grep -q 'wp.sh serve' $COMMANDS"
 check "wp show opens the board in its own tab of the embedded browser" "grep '| .wp show. |' $COMMANDS | grep -qi 'own tab'"
