@@ -175,6 +175,8 @@ cd skills && zip -r wallpainter.zip wallpainter
 3. **Customize → Skills → "+" → Upload a skill**, choose the ZIP, enable the skill under Capabilities.
 4. Start a new chat and ask, for example: "Use wallpainter: compare two databases for a small project."
 
+In a sandboxed session (the agent runs in a VM) `wp show` does not work, because your browser cannot reach the VM's localhost. Open `.wallpainter/index.html` from your project folder directly (double-click); it reloads `state.js` every two seconds by itself.
+
 ### What happens next
 
 In an embedded browser pane the board keeps its own tab: the agent opens every other page in a new tab and never navigates the board tab.
@@ -420,6 +422,8 @@ cd skills && zip -r wallpainter.zip wallpainter
 
 3. **Customize → Skills → „+“ → Upload a skill**, die ZIP wählen, den Skill unter Capabilities einschalten.
 4. Neuen Chat starten und z. B. fragen: „Nutze wallpainter: vergleiche zwei Datenbanken für ein kleines Projekt.“
+
+In einer Sandbox-Sitzung (der Agent läuft in einer VM) geht `wp show` dort nicht, weil Dein Browser das localhost der VM nicht erreicht. Öffne `.wallpainter/index.html` aus Deinem Projektordner direkt (Doppelklick); es lädt `state.js` alle zwei Sekunden selbst neu.
 
 ### Was danach passiert
 

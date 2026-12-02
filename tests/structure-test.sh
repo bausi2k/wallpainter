@@ -106,6 +106,7 @@ check "README documents the timestamps in both languages" "[[ \$(grep -c 'UTC' R
 # --- claude.ai (web) install way ---
 check "README has a claude.ai way in both languages" "[[ \$(grep -c '^### 5. claude.ai' README.md) -eq 2 ]]"
 check "claude.ai way: capabilities, ZIP command and skill upload are described" "[[ \$(grep -c 'zip -r wallpainter.zip wallpainter' README.md) -eq 2 && \$(grep -c 'Capabilities' README.md) -ge 2 ]]"
+check "claude.ai way: sandbox note says to open index.html directly, in both languages" "[[ \$(grep -c 'wp show. does not work' README.md) -ge 1 && \$(grep -c 'wp show. dort nicht' README.md) -ge 1 ]]"
 check "README no longer says four ways" "! grep -q 'one of four ways\\|four ways above\\|vier Wege\\|vier Wegen' README.md"
 
 # --- wp show ---
