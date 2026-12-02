@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wp-version="2.18.0">
+<html lang="en" data-wp-version="2.19.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -119,6 +119,11 @@ th{background:var(--soft)}
 .answered .opt.chosen{opacity:1;border:2px solid var(--ok)}
 .badge{font-size:.7rem;padding:.05rem .4rem;border-radius:6px;background:var(--acc);color:#fff;margin-left:.4rem}
 .code{font:600 .85rem var(--mono);border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:.1rem .45rem;cursor:pointer}
+.codewrap{position:relative}
+.codewrap pre{padding-right:4.5rem}
+.copy-block{position:absolute;top:.5rem;right:.5rem;font-size:.75rem;opacity:0;transition:opacity .15s}
+.codewrap:hover .copy-block,.copy-block:focus-visible,.copy-block.copied{opacity:1}
+@media (hover:none){.copy-block{opacity:1}}
 .code.copied{background:var(--ok);border-color:var(--ok);color:#fff}
 .pc{list-style:none;padding:0;margin:.3rem 0 0;font-size:.85rem}
 .pc li::before{content:"+ ";color:var(--ok);font-weight:700}
@@ -152,8 +157,8 @@ const ROW = 28, LANE_GAP = 18, LANE_PAD = 12;
 const CLOSED = new Set(["done", "dropped"]);
 const STATUS_COLOR = { open: "var(--mut)", active: "var(--acc)", blocked: "var(--bad)", done: "var(--ok)", dropped: "var(--mut)" };
 const TEXT = {
-  en: { overview: "Overview", path: "Path", next: "Up next", openAsks: "Open decisions", none: "Nothing open.", rec: "recommended", own: "your own solution", chosen: "Chosen", waits: "Waits for", blocks: "Blocks", branched: "New topic", allSteps: "all steps", missing: "state.js not found next to index.html", broken: "state.js has an error - showing the last valid state", empty: "No events yet. The agent appends them to state.js.", status: { open: "open", active: "active", blocked: "blocked", done: "done", dropped: "dropped" }, themeTitle: "Appearance", theme: { auto: "Auto", light: "Light", dark: "Dark" }, structure: "Structure", history: "History", ready: "ready", decide: "decide", close: "close this topic", closedBy: "closed with", ask: "ask a question", question: "Question", answer: "Answer", hide: "hide tab", hidden: "Hidden", refTitle: "copy a prepared question about this card", about: "about", newTopic: "New topic", newKw: "new", newTitle: "copy the prefix, then type the title", showDone: "show", hideDone: "hide", commands: "Commands", routines: "Routines", routineUp: "check for a skill update (wp version)", routineAdd: "save a routine", noteKw: "keyword", legend: "<b>bold</b> = current path · <b>ready</b> = can be worked on now · ◆ open decision · red dashed = waits for" },
-  de: { overview: "Übersicht", path: "Pfad", next: "Als Nächstes", openAsks: "Offene Entscheidungen", none: "Nichts offen.", rec: "empfohlen", own: "eigene Lösung", chosen: "Gewählt", waits: "Wartet auf", blocks: "Blockiert", branched: "Neues Thema", allSteps: "alle Schritte", missing: "state.js fehlt neben index.html", broken: "state.js enthält einen Fehler - letzter gültiger Stand wird angezeigt", empty: "Noch keine Einträge. Der Agent schreibt sie nach state.js.", status: { open: "offen", active: "aktiv", blocked: "blockiert", done: "erledigt", dropped: "verworfen" }, themeTitle: "Darstellung", theme: { auto: "Auto", light: "Hell", dark: "Dunkel" }, structure: "Struktur", history: "Verlauf", ready: "bereit", decide: "entscheiden", close: "Thema schließen", closedBy: "geschlossen mit", ask: "Frage stellen", question: "Frage", answer: "Antwort", hide: "Tab ausblenden", hidden: "Ausgeblendet", refTitle: "vorbereitete Frage zu dieser Karte kopieren", about: "zu", newTopic: "Neues Thema", newKw: "neu", newTitle: "Präfix kopieren, dann den Titel tippen", showDone: "anzeigen", hideDone: "ausblenden", commands: "Befehle", routines: "Routinen", routineUp: "auf Skill-Update prüfen (wp version)", routineAdd: "Routine speichern", noteKw: "Stichwort", legend: "<b>fett</b> = aktueller Pfad · <b>bereit</b> = jetzt bearbeitbar · ◆ offene Entscheidung · rot gestrichelt = wartet auf" },
+  en: { overview: "Overview", path: "Path", next: "Up next", openAsks: "Open decisions", none: "Nothing open.", rec: "recommended", own: "your own solution", chosen: "Chosen", waits: "Waits for", blocks: "Blocks", branched: "New topic", allSteps: "all steps", missing: "state.js not found next to index.html", broken: "state.js has an error - showing the last valid state", empty: "No events yet. The agent appends them to state.js.", status: { open: "open", active: "active", blocked: "blocked", done: "done", dropped: "dropped" }, themeTitle: "Appearance", theme: { auto: "Auto", light: "Light", dark: "Dark" }, structure: "Structure", history: "History", ready: "ready", decide: "decide", close: "close this topic", closedBy: "closed with", ask: "ask a question", question: "Question", answer: "Answer", hide: "hide tab", hidden: "Hidden", copy: "copy", copyBlock: "copy this block", refTitle: "copy a prepared question about this card", about: "about", newTopic: "New topic", newKw: "new", newTitle: "copy the prefix, then type the title", showDone: "show", hideDone: "hide", commands: "Commands", routines: "Routines", routineUp: "check for a skill update (wp version)", routineAdd: "save a routine", noteKw: "keyword", legend: "<b>bold</b> = current path · <b>ready</b> = can be worked on now · ◆ open decision · red dashed = waits for" },
+  de: { overview: "Übersicht", path: "Pfad", next: "Als Nächstes", openAsks: "Offene Entscheidungen", none: "Nichts offen.", rec: "empfohlen", own: "eigene Lösung", chosen: "Gewählt", waits: "Wartet auf", blocks: "Blockiert", branched: "Neues Thema", allSteps: "alle Schritte", missing: "state.js fehlt neben index.html", broken: "state.js enthält einen Fehler - letzter gültiger Stand wird angezeigt", empty: "Noch keine Einträge. Der Agent schreibt sie nach state.js.", status: { open: "offen", active: "aktiv", blocked: "blockiert", done: "erledigt", dropped: "verworfen" }, themeTitle: "Darstellung", theme: { auto: "Auto", light: "Hell", dark: "Dunkel" }, structure: "Struktur", history: "Verlauf", ready: "bereit", decide: "entscheiden", close: "Thema schließen", closedBy: "geschlossen mit", ask: "Frage stellen", question: "Frage", answer: "Antwort", hide: "Tab ausblenden", hidden: "Ausgeblendet", copy: "kopieren", copyBlock: "diesen Block kopieren", refTitle: "vorbereitete Frage zu dieser Karte kopieren", about: "zu", newTopic: "Neues Thema", newKw: "neu", newTitle: "Präfix kopieren, dann den Titel tippen", showDone: "anzeigen", hideDone: "ausblenden", commands: "Befehle", routines: "Routinen", routineUp: "auf Skill-Update prüfen (wp version)", routineAdd: "Routine speichern", noteKw: "Stichwort", legend: "<b>fett</b> = aktueller Pfad · <b>bereit</b> = jetzt bearbeitbar · ◆ offene Entscheidung · rot gestrichelt = wartet auf" },
 };
 
 const byId = (id) => document.getElementById(id);
@@ -324,7 +329,8 @@ function codeBlock(code, lang) {
     const cls = lang === "diff" ? (line.startsWith("+") ? "diff-add" : line.startsWith("-") ? "diff-del" : "") : "";
     return cls ? `<span class="${cls}">${esc(line)}</span>` : esc(line);
   });
-  return `<pre><code>${lines.join("\n")}</code></pre>`;
+  const button = `<button type="button" class="code copy-block" data-copy="${esc(String(code ?? ""))}" title="${esc(tx().copyBlock)}">${esc(tx().copy)}</button>`;
+  return `<div class="codewrap">${button}<pre><code>${lines.join("\n")}</code></pre></div>`;
 }
 
 function table(lines) {
@@ -760,7 +766,17 @@ function scrollToAnchor() {
 
 function copyCode(button) {
   const done = () => { button.classList.add("copied"); setTimeout(() => button.classList.remove("copied"), 900); };
-  navigator.clipboard?.writeText(button.dataset.copy).then(done, () => {});
+  const text = button.dataset.copy;
+  const fallback = () => {
+    const box = document.createElement("textarea");
+    box.value = text;
+    box.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(box);
+    box.select();
+    try { if (document.execCommand("copy")) done(); } catch { /* no clipboard available */ }
+    box.remove();
+  };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
 }
 
 function switchView(next) {
