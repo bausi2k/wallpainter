@@ -21,7 +21,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(`${definitions}
-globalThis.api = { fold, renderCommands: typeof renderCommands === "function" ? renderCommands : null, renderRoutines: typeof renderRoutines === "function" ? renderRoutines : null, renderOverview, treeNodes, renderTabs, fmtWhen: typeof fmtWhen === "function" ? fmtWhen : null, renderTree, renderNext, renderItem, setHideDone: (v) => { hideDone = v; }, setModel: (m) => { model = m; lastKey = "x"; } };`, sandbox);
+globalThis.api = { fold, renderCommands: typeof renderCommands === "function" ? renderCommands : null, renderRoutines: typeof renderRoutines === "function" ? renderRoutines : null, renderOverview, treeNodes, renderTabs, fmtWhen: typeof fmtWhen === "function" ? fmtWhen : null, renderTree, renderNext, renderItem, md, setHideDone: (v) => { hideDone = v; }, setModel: (m) => { model = m; lastKey = "x"; } };`, sandbox);
 const api = sandbox.api;
 
 let fails = 0;
@@ -194,6 +194,14 @@ check("a step card shows its own time", () => {
 check("the Next list shows the topic's last update", () => {
   const m = board("de", topic("T2", "a", "T1"), { t: "step", id: "S1", in: "T2", kind: "note", md: "x", ts: at(5, 42) }, { t: "next", items: [{ ref: "T2", why: "warten" }] });
   return api.renderNext().includes('class="when"');
+});
+
+check("a fenced code block gets a copy button holding the raw text", () => {
+  const html = api.md("```sh\ngit status & <x>\nls\n```");
+  return html.includes('class="code copy-block"') && html.includes('data-copy="git status &amp; &lt;x&gt;\nls"');
+});
+check("every code block is wrapped so the button can sit in its corner", () => {
+  return api.md("```\na\n```").startsWith('<div class="codewrap">');
 });
 
 function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }

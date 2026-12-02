@@ -109,6 +109,10 @@ check "claude.ai way: capabilities, ZIP command and skill upload are described" 
 check "claude.ai way: sandbox note says to open index.html directly, in both languages" "[[ \$(grep -c 'wp show. does not work' README.md) -ge 1 && \$(grep -c 'wp show. dort nicht' README.md) -ge 1 ]]"
 check "README no longer says four ways" "! grep -q 'one of four ways\\|four ways above\\|vier Wege\\|vier Wegen' README.md"
 
+# --- social preview ---
+check "social preview is a 1280x640 PNG under 200 KB" "[[ \$(file assets/social-preview.png) == *'1280 x 640'* ]] && (( \$(wc -c < assets/social-preview.png) < 200000 ))"
+check "README lists the social preview in both languages" "[[ \$(grep -c 'assets/social-preview.png' README.md) -ge 2 ]]"
+
 # --- wp show ---
 check "protocol lists wp show" "grep -q '| .wp show. |' $COMMANDS && grep -q 'wp.sh serve' $COMMANDS"
 check "wp show opens the board in its own tab of the embedded browser" "grep '| .wp show. |' $COMMANDS | grep -qi 'own tab'"
