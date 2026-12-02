@@ -103,6 +103,11 @@ check "SKILL.md file list mentions references/commands.md" "sed -n 11p $SKILL | 
 check "wp.sh append stamps ts and the protocol says the agent never writes it" "grep -q 'stamp' skills/wallpainter/scripts/wp.sh && grep -q 'never write .ts. yourself' $SKILL"
 check "README documents the timestamps in both languages" "[[ \$(grep -c 'UTC' README.md) -ge 2 ]]"
 
+# --- claude.ai (web) install way ---
+check "README has a claude.ai way in both languages" "[[ \$(grep -c '^### 5. claude.ai' README.md) -eq 2 ]]"
+check "claude.ai way: capabilities, ZIP command and skill upload are described" "[[ \$(grep -c 'zip -r wallpainter.zip wallpainter' README.md) -eq 2 && \$(grep -c 'Capabilities' README.md) -ge 2 ]]"
+check "README no longer says four ways" "! grep -q 'one of four ways\\|four ways above\\|vier Wege\\|vier Wegen' README.md"
+
 # --- wp show ---
 check "protocol lists wp show" "grep -q '| .wp show. |' $COMMANDS && grep -q 'wp.sh serve' $COMMANDS"
 check "wp show opens the board in its own tab of the embedded browser" "grep '| .wp show. |' $COMMANDS | grep -qi 'own tab'"

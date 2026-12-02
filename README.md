@@ -106,7 +106,7 @@ Before bigger work the agent puts its plan on the board and asks it as a decisio
 
 ## Installation
 
-Wallpainter is a folder: `SKILL.md` (the protocol), `references/commands.md` (the user commands, loaded on demand), `scripts/wp.sh` (a helper that validates and appends events) and `assets/index.html` (the viewer). Pick one of four ways:
+Wallpainter is a folder: `SKILL.md` (the protocol), `references/commands.md` (the user commands, loaded on demand), `scripts/wp.sh` (a helper that validates and appends events) and `assets/index.html` (the viewer). Pick one of five ways:
 
 | | 1. Instruction file | 2. Claude Code skill | 3. Antigravity skill | 4. Claude Code plugin |
 |---|---|---|---|---|
@@ -161,6 +161,20 @@ On Claude Code 2.1.275 or later one command does both: `/plugin install wallpain
 
 The plugin ships the skill and a `SessionStart` hook that adds the short rule to every session, so no `CLAUDE.md` edit is needed. Remove the one-line rule from way 2 if you used it before. Update with `/plugin update wallpainter`; the next session loads the new version.
 
+### 5. claude.ai (web)
+
+Tested once in a clean chat: the skill triggered and wrote the board; the agent printed the path and you open it yourself. Menu names vary by version and plan ([Anthropic's guide](https://support.claude.com/en/articles/12512180-using-skills-on-claude-ai)).
+
+1. **Settings → Capabilities:** enable code execution and file creation (Team and Enterprise: an admin enables Skills).
+2. Zip the folder so that `wallpainter/` is the top level:
+
+```bash
+cd skills && zip -r wallpainter.zip wallpainter
+```
+
+3. **Customize → Skills → "+" → Upload a skill**, choose the ZIP, enable the skill under Capabilities.
+4. Start a new chat and ask, for example: "Use wallpainter: compare two databases for a small project."
+
 ### What happens next
 
 In an embedded browser pane the board keeps its own tab: the agent opens every other page in a new tab and never navigates the board tab.
@@ -177,7 +191,7 @@ Version 2.0.0 replaced the single file `wallpainter.skill` with the skill folder
 
 ## Availability
 
-Wallpainter is public, but nothing installs it for you: every user has to install it themselves with one of the four ways above. For Claude Code that is two commands (way 4).
+Wallpainter is public, but nothing installs it for you: every user has to install it themselves with one of the five ways above. For Claude Code that is two commands (way 4).
 
 - **Where:** this repository is the plugin and its own marketplace. It is not listed in an official plugin directory.
 - **License:** [PolyForm Noncommercial 1.0.0](LICENSE). Personal, research and educational use is fine; commercial use is not permitted.
@@ -338,7 +352,7 @@ Vor größerer Arbeit legt der Agent seinen Plan auf das Board und fragt als Ent
 
 ## Installation
 
-Wallpainter ist ein Ordner: `SKILL.md` (das Protokoll), `references/commands.md` (die Nutzerbefehle, bei Bedarf geladen), `scripts/wp.sh` (ein Helfer, der Ereignisse prüft und anhängt) und `assets/index.html` (der Viewer). Es gibt vier Wege:
+Wallpainter ist ein Ordner: `SKILL.md` (das Protokoll), `references/commands.md` (die Nutzerbefehle, bei Bedarf geladen), `scripts/wp.sh` (ein Helfer, der Ereignisse prüft und anhängt) und `assets/index.html` (der Viewer). Es gibt fünf Wege:
 
 | | 1. Instruktionsdatei | 2. Claude-Code-Skill | 3. Antigravity-Skill | 4. Claude-Code-Plugin |
 |---|---|---|---|---|
@@ -393,6 +407,20 @@ Ab Claude Code 2.1.275 erledigt ein Befehl beides: `/plugin install wallpainter 
 
 Das Plugin liefert den Skill und einen `SessionStart`-Hook, der die kurze Regel in jede Sitzung schreibt, daher ist keine `CLAUDE.md`-Änderung nötig. Entferne die Ein-Zeilen-Regel aus Weg 2, falls Du sie vorher benutzt hast. Aktualisiere mit `/plugin update wallpainter`; die nächste Sitzung lädt die neue Version.
 
+### 5. claude.ai (Web)
+
+Einmal in einem sauberen Chat getestet: Der Skill hat ausgelöst und das Board geschrieben; der Agent nennt den Pfad, öffnen musst Du es selbst. Menünamen wechseln je nach Version und Tarif ([Anleitung von Anthropic](https://support.claude.com/en/articles/12512180-using-skills-on-claude-ai)).
+
+1. **Einstellungen → Capabilities:** Code-Ausführung und Dateierstellung einschalten (Team und Enterprise: Ein Admin schaltet Skills frei).
+2. Den Ordner so zippen, dass `wallpainter/` oben liegt:
+
+```bash
+cd skills && zip -r wallpainter.zip wallpainter
+```
+
+3. **Customize → Skills → „+“ → Upload a skill**, die ZIP wählen, den Skill unter Capabilities einschalten.
+4. Neuen Chat starten und z. B. fragen: „Nutze wallpainter: vergleiche zwei Datenbanken für ein kleines Projekt.“
+
 ### Was danach passiert
 
 In einem eingebetteten Browser-Fenster behält das Board seinen eigenen Tab: Der Agent öffnet jede andere Seite in einem neuen Tab und navigiert den Board-Tab nie weg.
@@ -409,7 +437,7 @@ Version 2.0.0 hat die einzelne Datei `wallpainter.skill` durch den Skill-Ordner 
 
 ## Verfügbarkeit
 
-Wallpainter ist öffentlich, aber nichts installiert es für Dich: Jeder Nutzer muss es selbst mit einem der vier Wege oben installieren. Für Claude Code sind das zwei Befehle (Weg 4).
+Wallpainter ist öffentlich, aber nichts installiert es für Dich: Jeder Nutzer muss es selbst mit einem der fünf Wege oben installieren. Für Claude Code sind das zwei Befehle (Weg 4).
 
 - **Wo:** Dieses Repository ist das Plugin und zugleich sein eigener Marketplace. Es ist in keinem offiziellen Plugin-Verzeichnis gelistet.
 - **Lizenz:** [PolyForm Noncommercial 1.0.0](LICENSE). Private, Forschungs- und Bildungsnutzung ist in Ordnung; kommerzielle Nutzung ist nicht erlaubt.
