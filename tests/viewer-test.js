@@ -214,6 +214,14 @@ check("fold: a later board event keeps the limit when it sets only the title", (
 });
 check("the Commands card lists wp limit", () => { board("de"); return api.renderCommands().includes("wp limit"); });
 
+check("the header has a version tag filled from data-wp-version", () => {
+  return html.includes('id="ver"') && /byId\("ver"\)\.textContent = "v" \+ document\.documentElement\.dataset\.wpVersion/.test(script);
+});
+check("the version in the html tag equals the skill version in SKILL.md", () => {
+  const skill = fs.readFileSync(path.join(__dirname, "..", "skills", "wallpainter", "SKILL.md"), "utf8");
+  return html.match(/data-wp-version="([^"]+)"/)[1] === skill.match(/Skill version: ([0-9.]+)/)[1];
+});
+
 function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
 console.log("---");
