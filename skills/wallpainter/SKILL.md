@@ -6,7 +6,7 @@ license: PolyForm-Noncommercial-1.0.0
 
 # Wallpainter — visual, token-lean conversation protocol for coding agents
 
-Skill version: 2.19.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
+Skill version: 2.20.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
 
 > Files: this `SKILL.md` (the protocol), `references/commands.md` (user commands), `scripts/wp.sh` (helper) and `assets/index.html` (the viewer). Copy the helper and the viewer into each project with the command in §3; never read them into context.
 > Chat is linear, problems are a graph: the board is a local page with a topic tree, one tab per topic and ranked next steps. You write data events, never markup.
@@ -27,7 +27,7 @@ Answer in chat when the reply is short (a fact, a yes/no) or the user typed `wp 
 
 When unsure whether the reply fits in 5 lines, use the board: a long chat reply is never the fallback.
 
-User commands (case-insensitive, anywhere in a message): `wp off`, `wp on`, `wp`, `wp open`, `wp new <title>`, `focus T3`, `wp show`, `wp help`, `rt <key> - <text>`, `wp version`. When one appears, read `references/commands.md` for its effect.
+User commands (case-insensitive, anywhere in a message): `wp off`, `wp on`, `wp`, `wp open`, `wp new <title>`, `focus T3`, `wp show`, `wp help`, `wp limit <n>`, `rt <key> - <text>`, `wp version`. When one appears, read `references/commands.md` for its effect.
 
 ## 3. Setup (once per project)
 
@@ -77,7 +77,7 @@ WP
 
 | `t` | Fields | Meaning |
 |---|---|---|
-| `board` | `title`, `lang` (`de`, `en`, ...) | Board title and UI language. First line. |
+| `board` | `title`, `lang` (`de`, `en`, ...), `limit?` | Board title and UI language. First line. `limit`: open-topic limit (default 5, max 25); a later `board` event may set it alone. |
 | `topic` | `id`, `title`, `close`, `qa`, `md?`, `from?` | New topic or tab. `close` is its close code and `qa` its question code (§6). `from` is the parent topic it branched off. |
 | `step` | `id`, `in`, `kind`, `title`, plus kind fields, `md?` | One unit of explanation inside topic `in`. |
 | `ask` | `id`, `in`, `q`, `md?`, `opts`, `own` | A decision. See §6. |
@@ -183,7 +183,7 @@ Every `topic` carries `close:"<code>"`, so the user can end a problem at any tim
 ## 7. Topics, branching, dependencies
 
 - **Branch** (new `topic` with `from`) when a sub-problem needs its own decision(s) or several steps **and** can be worked or decided separately; a detail is a step.
-- **Limit: at most 5 open topics at once.** Record a new sub-problem as a step first; promote it to a topic only when it needs its own decision or several steps. Before the 6th open topic, ask in one line which open topic to close or drop; do not open it before the answer. **Eingang** does not count.
+- **Limit: at most 5 open topics at once** (or the board event's `limit`, set by `wp limit <n>`; every "5" below means that number). Record a new sub-problem as a step first; promote it to a topic only when it needs its own decision or several steps. Before the 6th open topic, ask in one line which open topic to close or drop; do not open it before the answer. **Eingang** does not count.
 - Set `status` `active` while working on a topic, `blocked` plus a `dep` when it waits for another topic, `done` when it is resolved, and `dropped` (with `note`) when it is abandoned.
 - The first topic (`T1`) is the root problem and stays open until the whole task is done.
 - Close a topic with a `result` step before setting `done`.
@@ -209,7 +209,7 @@ D2 Migrate hashes?  5b8d Rehash on login (rec) | 9f1a Batch job | 2d6c - own
 Next: D2 → T3
 ```
 
-- Line 1: the topic, its close code, what changed, and the open-topic count (`4/5 open`, §7). At most about 160 characters; numbers, test counts and details go to a board step (`→ S12`).
+- Line 1: the topic, its close code, what changed, and the open-topic count (`4/5 open`, denominator = the limit, §7). At most about 160 characters; numbers, test counts and details go to a board step (`→ S12`).
 - Lines 2–3: at most 2 open decisions with their codes and short labels; the rest stay on the board (`+3 more on the board`).
 - Last line: one Next entry that says why the turn ends (`waiting for D3`, `done, PR open`, `blocked: …`); the ranked list stays on the board.
 - **No second question:** if your environment adds its own next-step box or question, add none in the text. The decisions and the Next entry are the only prompts.

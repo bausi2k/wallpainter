@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wp-version="2.19.0">
+<html lang="en" data-wp-version="2.20.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -249,7 +249,7 @@ function showOpenHint() {
 
 /* ---------- event folding ---------- */
 function fold(events) {
-  const m = { title: "Wallpainter", lang: "en", count: events.length, topics: new Map(), routines: new Map(), asks: new Map(), items: new Map(), deps: [], next: [], focus: null, rows: [] };
+  const m = { title: "Wallpainter", lang: "en", limit: 5, count: events.length, topics: new Map(), routines: new Map(), asks: new Map(), items: new Map(), deps: [], next: [], focus: null, rows: [] };
   const upsertTopic = (fields) => {
     const t = m.topics.get(fields.id) || { s: "open", log: [], kids: [], _i: -1 };
     Object.assign(t, fields);
@@ -261,7 +261,7 @@ function fold(events) {
   events.forEach((raw, i) => {
     const e = { ...raw, _i: i };
     switch (e.t) {
-      case "board": m.title = e.title || m.title; m.lang = e.lang || m.lang; break;
+      case "board": m.title = e.title || m.title; m.lang = e.lang || m.lang; if (Number.isInteger(e.limit) && e.limit >= 1 && e.limit <= 25) m.limit = e.limit; break;
       case "topic": {
         const { t: _type, ...fields } = e;
         upsertTopic(fields);
@@ -491,6 +491,7 @@ function commandRows() {
     ["wp open", "wp open", "board in the system browser", "Board im System-Browser"],
     ["wp new <title>", "wp new ", "archive the board, start a fresh one", "Board archivieren, neues starten"],
     ["wp off / wp on", "wp off", "pause / resume the protocol", "Protokoll pausieren / fortsetzen"],
+    ["wp limit <n>", "wp limit ", "max. open topics (1-25, default 5)", "max. offene Themen (1-25, Standard 5)"],
     ["wp version", "wp version", "check for a skill update", "auf Skill-Update prüfen"],
     ["focus T3", "focus ", "make T3 the current topic", "T3 zum aktuellen Thema machen"],
     [`${kw.new} - <title>`, `${kw.new} - `, "new topic (T2: branch from T2)", "neues Thema (T2: von T2 abzweigen)"],
