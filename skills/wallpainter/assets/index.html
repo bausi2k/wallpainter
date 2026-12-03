@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wp-version="2.20.0">
+<html lang="en" data-wp-version="2.21.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -119,6 +119,7 @@ th{background:var(--soft)}
 .answered .opt.chosen{opacity:1;border:2px solid var(--ok)}
 .badge{font-size:.7rem;padding:.05rem .4rem;border-radius:6px;background:var(--acc);color:#fff;margin-left:.4rem}
 .code{font:600 .85rem var(--mono);border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:.1rem .45rem;cursor:pointer}
+.ver{font:.7rem var(--mono);color:var(--mut);margin-left:.5rem}
 .codewrap{position:relative}
 .codewrap pre{padding-right:4.5rem}
 .copy-block{position:absolute;top:.5rem;right:.5rem;font-size:.75rem;opacity:0;transition:opacity .15s}
@@ -136,7 +137,7 @@ th{background:var(--soft)}
 </head>
 <body>
 <header>
-  <div class="top"><h1 id="title">Wallpainter</h1><span class="crumb-path" id="path"></span><button class="theme" id="theme" type="button"></button></div>
+  <div class="top"><h1 id="title">Wallpainter</h1><span class="ver" id="ver" title="viewer version (wp version checks for updates)"></span><span class="crumb-path" id="path"></span><button class="theme" id="theme" type="button"></button></div>
   <nav id="tabs"></nav>
   <div id="err" hidden></div>
 </header>
@@ -399,6 +400,7 @@ function render() {
   applyTheme();
   document.title = `${model.title} · Wallpainter`;
   byId("title").textContent = model.title;
+  byId("ver").textContent = "v" + document.documentElement.dataset.wpVersion;
   const focus = model.topics.get(model.focus);
   byId("path").textContent = focus ? `${tx().path}: ${pathOf(focus.id).join(" › ")} · ${focus.title}` : "";
   byId("tabs").innerHTML = renderTabs(current);
