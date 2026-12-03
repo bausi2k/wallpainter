@@ -204,6 +204,16 @@ check("every code block is wrapped so the button can sit in its corner", () => {
   return api.md("```\na\n```").startsWith('<div class="codewrap">');
 });
 
+check("fold: the open-topic limit defaults to 5", () => board("de").limit === 5);
+check("fold: a board event can raise the limit to 25", () => board("de", { t: "board", limit: 25 }).limit === 25);
+check("fold: a limit above 25 or below 1 is ignored", () => {
+  return board("de", { t: "board", limit: 99 }).limit === 5 && board("de", { t: "board", limit: 0 }).limit === 5;
+});
+check("fold: a later board event keeps the limit when it sets only the title", () => {
+  return board("de", { t: "board", limit: 12 }, { t: "board", title: "neu" }).limit === 12;
+});
+check("the Commands card lists wp limit", () => { board("de"); return api.renderCommands().includes("wp limit"); });
+
 function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
 console.log("---");

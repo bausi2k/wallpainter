@@ -113,6 +113,10 @@ check "README no longer says four ways" "! grep -q 'one of four ways\\|four ways
 check "social preview is a 1280x640 PNG under 200 KB" "[[ \$(file assets/social-preview.png) == *'1280 x 640'* ]] && (( \$(wc -c < assets/social-preview.png) < 200000 ))"
 check "README lists the social preview in both languages" "[[ \$(grep -c 'assets/social-preview.png' README.md) -ge 2 ]]"
 
+# --- topic limit ---
+check "board event documents limit (default 5, max 25)" "grep '| .board. |' $SKILL | grep -q 'limit' && grep -q 'max 25' $SKILL"
+check "wp limit is listed in commands.md and in the command names" "grep -q '| .wp limit <n>. |' $COMMANDS && grep -q '\`wp limit <n>\`' $SKILL"
+
 # --- wp show ---
 check "protocol lists wp show" "grep -q '| .wp show. |' $COMMANDS && grep -q 'wp.sh serve' $COMMANDS"
 check "wp show opens the board in its own tab of the embedded browser" "grep '| .wp show. |' $COMMANDS | grep -qi 'own tab'"
