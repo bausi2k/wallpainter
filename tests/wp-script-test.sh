@@ -121,6 +121,31 @@ sh $WP stop $T/boardB >/dev/null 2>&1; sh $WP stop $T/boardC >/dev/null 2>&1
 sh $WP serve $T/does-not-exist >/dev/null 2>&1; rc=$?
 check "serve: a missing board folder is an error" "[[ $rc -ne 0 ]]"
 
+# --- update (project copy) ---
+SK=$T/skill; BD=$T/projboard
+mkdir -p $SK/assets $SK/scripts $BD
+printf 'Skill version: 9.9.9 · x\n' > $SK/SKILL.md
+printf '<html data-wp-version="9.9.9">new viewer</html>\n' > $SK/assets/index.html
+printf '#!/bin/sh\n# new helper\n' > $SK/scripts/wp.sh
+printf '<html data-wp-version="1.0.0">old viewer</html>\n' > $BD/index.html
+printf '#!/bin/sh\n# old helper\n' > $BD/wp.sh
+printf 'W({t:"board", title:"keep me", lang:"de"})\n' > $BD/state.js
+cp $BD/state.js $T/state-before.js
+out=$(sh $WP update $SK $BD 2>&1); rc=$?
+check "update: reports old and new version" "[[ $rc -eq 0 && \"\$out\" == *'1.0.0 -> 9.9.9'* ]]"
+check "update: viewer and helper are replaced" "cmp -s $SK/assets/index.html $BD/index.html && cmp -s $SK/scripts/wp.sh $BD/wp.sh"
+check "update: state.js is never touched" "cmp -s $BD/state.js $T/state-before.js"
+check "update: no temp files are left behind" "[[ \$(ls $BD | wc -l) -eq 3 ]]"
+out=$(sh $WP update $SK $BD 2>&1)
+check "update: a second run says up to date" "[[ \"\$out\" == *'up to date'* ]]"
+printf '<html>no version attribute</html>\n' > $BD/index.html
+out=$(sh $WP update $SK $BD 2>&1)
+check "update: a copy without a version attribute is updated" "[[ \"\$out\" == *'unknown -> 9.9.9'* ]]"
+sh $WP update $T/nope $BD >/dev/null 2>&1; rc=$?
+check "update: a missing skill folder is an error" "[[ $rc -ne 0 ]]"
+sh $WP update $SK $T/no-board >/dev/null 2>&1; rc=$?
+check "update: a missing board folder is an error" "[[ $rc -ne 0 ]]"
+
 echo "---"
 (( fails == 0 )) && echo "ALL PASS" || echo "$fails FAILED"
 exit $(( fails > 0 ))

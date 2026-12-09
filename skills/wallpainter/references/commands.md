@@ -13,4 +13,5 @@ Case-insensitive, anywhere in a message. Loaded on demand from `SKILL.md` §2.
 | `wp help` | Point to the **Commands** card in the overview; chat gets one line. |
 | `rt <key> - <text>` | Save a routine (`routine` event); `<key>` is the user's own short word, no 4-hex code, text only from the user. `rt <key>` runs its text as a task, `rt del <key>` removes it (`routine-del`). `up` is built in: `wp version`. |
 | `wp limit <n>` | Raise or lower the open-topic limit: append `{"t":"board","limit":<n>}` (1 to 25, else refuse in one line). Default 5. Lowering below the current open count only blocks new topics. |
+| `wp update` | Run `.wallpainter/wp.sh update` (add the skill folder as argument if it is not in a usual place); report its one line (`updated: old -> new` or `up to date`). It copies only the viewer and the helper, never `state.js`. Tell the user to reload the board tab. |
 | `wp version` | Run `.wallpainter/wp.sh version <skill-dir>`; report installed vs. newest in one line and show the printed update command. Never run the update yourself; the user runs it, then types `/wallpainter`. |

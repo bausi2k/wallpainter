@@ -4,6 +4,8 @@
 #   wp.sh append [state.js]   read events from stdin, check them, stamp a UTC ts, append them
 #   wp.sh version [skill-dir] compare the installed skill with the newest tag on GitHub (read-only);
 #                             prints the update command when a newer one exists, never runs it
+#   wp.sh update [skill-dir] [board-dir]  copy the skill's viewer and helper into the project board when
+#                             their version differs (default board-dir .wallpainter); never touches state.js
 #   wp.sh serve [board-dir]   serve the board on localhost (one server per project, stable port 8766-8799),
 #                             print its URL; reuses a running server
 #   wp.sh stop [board-dir]    stop that server
@@ -75,8 +77,9 @@ if [ "$cmd" = stop ]; then
   exit 0
 fi
 
-if [ "$cmd" = version ]; then
-  skill_dir=$2
+# The skill folder: the given one, else the first of the usual install locations.
+find_skill_dir() {
+  skill_dir=$1
   if [ -z "$skill_dir" ]; then
     for d in "$HOME/.claude/skills/wallpainter" "$HOME/.wallpainter" ".agents/skills/wallpainter"; do
       [ -f "$d/SKILL.md" ] && { skill_dir=$d; break; }
@@ -85,6 +88,31 @@ if [ "$cmd" = version ]; then
   [ -f "$skill_dir/SKILL.md" ] || fail "skill folder not found, pass it as the second argument"
   installed=$(sed -n 's/^Skill version: \([0-9][0-9.]*\).*/\1/p' "$skill_dir/SKILL.md" | head -1)
   [ -n "$installed" ] || fail "no 'Skill version:' line in $skill_dir/SKILL.md"
+}
+
+# Replace a file through a temp file, so a running script is never overwritten in place.
+replace_file() {
+  cp "$1" "$2.new" && mv "$2.new" "$2"
+}
+
+if [ "$cmd" = update ]; then
+  find_skill_dir "$2"
+  board=${3:-.wallpainter}
+  [ -d "$board" ] || fail "board folder not found: $board"
+  [ -f "$skill_dir/assets/index.html" ] && [ -f "$skill_dir/scripts/wp.sh" ] || fail "viewer or helper missing in $skill_dir"
+  current=$(sed -n 's/.*data-wp-version="\([^"]*\)".*/\1/p' "$board/index.html" 2>/dev/null | head -1)
+  if [ "$current" = "$installed" ]; then
+    echo "up to date ($installed)"
+    exit 0
+  fi
+  replace_file "$skill_dir/assets/index.html" "$board/index.html"
+  replace_file "$skill_dir/scripts/wp.sh" "$board/wp.sh"
+  echo "updated: ${current:-unknown} -> $installed (reload the board tab)"
+  exit 0
+fi
+
+if [ "$cmd" = version ]; then
+  find_skill_dir "$2"
   remote=${WP_REMOTE:-https://github.com/bausi2k/wallpainter.git}
   latest=$(git ls-remote --tags --refs "$remote" 'v*' 2>/dev/null | sed 's#.*refs/tags/v##' |
     sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
@@ -177,6 +205,6 @@ case $cmd in
     printf 'ok: %s events appended\n' "$(grep -c '^W(' "$dir/new.js")"
     ;;
   *)
-    fail "usage: wp.sh code|append [state.js] | version [skill-dir] | serve|stop [board-dir]"
+    fail "usage: wp.sh code|append [state.js] | version [skill-dir] | update [skill-dir] [board-dir] | serve|stop [board-dir]"
     ;;
 esac
