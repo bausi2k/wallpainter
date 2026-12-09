@@ -212,6 +212,7 @@ check("fold: a limit above 25 or below 1 is ignored", () => {
 check("fold: a later board event keeps the limit when it sets only the title", () => {
   return board("de", { t: "board", limit: 12 }, { t: "board", title: "neu" }).limit === 12;
 });
+check("the Commands card lists wp update", () => { board("de"); return api.renderCommands().includes("wp update"); });
 check("the Commands card lists wp limit", () => { board("de"); return api.renderCommands().includes("wp limit"); });
 
 check("the header has a version tag filled from data-wp-version", () => {
