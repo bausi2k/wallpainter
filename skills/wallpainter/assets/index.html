@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wp-version="2.22.0">
+<html lang="en" data-wp-version="2.23.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,7 +16,16 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;padding:.6rem 16px 0}
 .top h1{font-size:1.05rem;margin:0}
 .crumb-path{color:var(--mut);font-size:.85rem}
-.theme{margin-left:auto;align-self:center;font:inherit;font-size:.8rem;color:var(--mut);background:none;border:1px solid var(--line);border-radius:8px;padding:.15rem .6rem;cursor:pointer}
+.searchbox{position:relative;margin-left:auto;align-self:center}
+#search{font:.8rem var(--mono);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.15rem .5rem;width:11rem}
+#results{position:absolute;right:0;top:100%;z-index:20;min-width:min(22rem,86vw);max-height:60vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:.3rem;padding:.25rem}
+@media (max-width:600px){.searchbox{position:static}#results{left:16px;right:16px;min-width:0}}
+.hit{display:flex;gap:.5rem;align-items:baseline;width:100%;text-align:left;font:inherit;font-size:.85rem;color:var(--fg);background:none;border:0;border-radius:6px;padding:.3rem .45rem;cursor:pointer}
+.hit:hover,.hit:focus-visible{background:var(--soft)}
+.hit .kind{color:var(--mut);font-size:.75rem;white-space:nowrap}
+.hit .val{font:600 .85rem var(--mono)}
+.hit .where{color:var(--mut);font-size:.75rem;margin-left:auto;white-space:nowrap}
+.theme{margin-left:.6rem;align-self:center;font:inherit;font-size:.8rem;color:var(--mut);background:none;border:1px solid var(--line);border-radius:8px;padding:.15rem .6rem;cursor:pointer}
 .theme:hover{color:var(--fg)}
 nav{display:flex;gap:2px;overflow-x:auto;padding:.5rem 16px 0;scrollbar-width:none}
 nav a{flex:none;display:flex;align-items:center;gap:.4rem;padding:.45rem .75rem;border-radius:9px 9px 0 0;color:var(--mut);font-size:.88rem;white-space:nowrap}
@@ -137,7 +146,7 @@ th{background:var(--soft)}
 </head>
 <body>
 <header>
-  <div class="top"><h1 id="title">Wallpainter</h1><span class="ver" id="ver" title="viewer version (wp version checks for updates)"></span><span class="crumb-path" id="path"></span><button class="theme" id="theme" type="button"></button></div>
+  <div class="top"><h1 id="title">Wallpainter</h1><span class="ver" id="ver" title="viewer version (wp version checks for updates)"></span><span class="crumb-path" id="path"></span><span class="searchbox"><input id="search" type="search" autocomplete="off" spellcheck="false"><div id="results" hidden></div></span><button class="theme" id="theme" type="button"></button></div>
   <nav id="tabs"></nav>
   <div id="err" hidden></div>
 </header>
@@ -158,8 +167,8 @@ const ROW = 28, LANE_GAP = 18, LANE_PAD = 12;
 const CLOSED = new Set(["done", "dropped"]);
 const STATUS_COLOR = { open: "var(--mut)", active: "var(--acc)", blocked: "var(--bad)", done: "var(--ok)", dropped: "var(--mut)" };
 const TEXT = {
-  en: { overview: "Overview", path: "Path", next: "Up next", openAsks: "Open decisions", none: "Nothing open.", rec: "recommended", own: "your own solution", chosen: "Chosen", waits: "Waits for", blocks: "Blocks", branched: "New topic", allSteps: "all steps", missing: "state.js not found next to index.html", broken: "state.js has an error - showing the last valid state", empty: "No events yet. The agent appends them to state.js.", status: { open: "open", active: "active", blocked: "blocked", done: "done", dropped: "dropped" }, themeTitle: "Appearance", theme: { auto: "Auto", light: "Light", dark: "Dark" }, structure: "Structure", history: "History", ready: "ready", decide: "decide", close: "close this topic", closedBy: "closed with", ask: "ask a question", question: "Question", answer: "Answer", hide: "hide tab", hidden: "Hidden", copy: "copy", copyBlock: "copy this block", refTitle: "copy a prepared question about this card", about: "about", newTopic: "New topic", newKw: "new", newTitle: "copy the prefix, then type the title", showDone: "show", hideDone: "hide", commands: "Commands", routines: "Routines", routineUp: "check for a skill update (wp version)", routineAdd: "save a routine", noteKw: "keyword", legend: "<b>bold</b> = current path · <b>ready</b> = can be worked on now · ◆ open decision · red dashed = waits for" },
-  de: { overview: "Übersicht", path: "Pfad", next: "Als Nächstes", openAsks: "Offene Entscheidungen", none: "Nichts offen.", rec: "empfohlen", own: "eigene Lösung", chosen: "Gewählt", waits: "Wartet auf", blocks: "Blockiert", branched: "Neues Thema", allSteps: "alle Schritte", missing: "state.js fehlt neben index.html", broken: "state.js enthält einen Fehler - letzter gültiger Stand wird angezeigt", empty: "Noch keine Einträge. Der Agent schreibt sie nach state.js.", status: { open: "offen", active: "aktiv", blocked: "blockiert", done: "erledigt", dropped: "verworfen" }, themeTitle: "Darstellung", theme: { auto: "Auto", light: "Hell", dark: "Dunkel" }, structure: "Struktur", history: "Verlauf", ready: "bereit", decide: "entscheiden", close: "Thema schließen", closedBy: "geschlossen mit", ask: "Frage stellen", question: "Frage", answer: "Antwort", hide: "Tab ausblenden", hidden: "Ausgeblendet", copy: "kopieren", copyBlock: "diesen Block kopieren", refTitle: "vorbereitete Frage zu dieser Karte kopieren", about: "zu", newTopic: "Neues Thema", newKw: "neu", newTitle: "Präfix kopieren, dann den Titel tippen", showDone: "anzeigen", hideDone: "ausblenden", commands: "Befehle", routines: "Routinen", routineUp: "auf Skill-Update prüfen (wp version)", routineAdd: "Routine speichern", noteKw: "Stichwort", legend: "<b>fett</b> = aktueller Pfad · <b>bereit</b> = jetzt bearbeitbar · ◆ offene Entscheidung · rot gestrichelt = wartet auf" },
+  en: { overview: "Overview", path: "Path", next: "Up next", openAsks: "Open decisions", none: "Nothing open.", rec: "recommended", own: "your own solution", chosen: "Chosen", waits: "Waits for", blocks: "Blocks", branched: "New topic", allSteps: "all steps", missing: "state.js not found next to index.html", broken: "state.js has an error - showing the last valid state", empty: "No events yet. The agent appends them to state.js.", status: { open: "open", active: "active", blocked: "blocked", done: "done", dropped: "dropped" }, themeTitle: "Appearance", theme: { auto: "Auto", light: "Light", dark: "Dark" }, structure: "Structure", history: "History", ready: "ready", decide: "decide", close: "close this topic", closedBy: "closed with", ask: "ask a question", question: "Question", answer: "Answer", hide: "hide tab", hidden: "Hidden", copy: "copy", copyBlock: "copy this block", search: "search code or ID", noHits: "no hit", kinds: { close: "close code", qa: "question code", answer: "answer", own: "own solution", id: "ID", title: "title" }, refTitle: "copy a prepared question about this card", about: "about", newTopic: "New topic", newKw: "new", newTitle: "copy the prefix, then type the title", showDone: "show", hideDone: "hide", commands: "Commands", routines: "Routines", routineUp: "check for a skill update (wp version)", routineAdd: "save a routine", noteKw: "keyword", legend: "<b>bold</b> = current path · <b>ready</b> = can be worked on now · ◆ open decision · red dashed = waits for" },
+  de: { overview: "Übersicht", path: "Pfad", next: "Als Nächstes", openAsks: "Offene Entscheidungen", none: "Nichts offen.", rec: "empfohlen", own: "eigene Lösung", chosen: "Gewählt", waits: "Wartet auf", blocks: "Blockiert", branched: "Neues Thema", allSteps: "alle Schritte", missing: "state.js fehlt neben index.html", broken: "state.js enthält einen Fehler - letzter gültiger Stand wird angezeigt", empty: "Noch keine Einträge. Der Agent schreibt sie nach state.js.", status: { open: "offen", active: "aktiv", blocked: "blockiert", done: "erledigt", dropped: "verworfen" }, themeTitle: "Darstellung", theme: { auto: "Auto", light: "Hell", dark: "Dunkel" }, structure: "Struktur", history: "Verlauf", ready: "bereit", decide: "entscheiden", close: "Thema schließen", closedBy: "geschlossen mit", ask: "Frage stellen", question: "Frage", answer: "Antwort", hide: "Tab ausblenden", hidden: "Ausgeblendet", copy: "kopieren", copyBlock: "diesen Block kopieren", search: "Code oder ID suchen", noHits: "kein Treffer", kinds: { close: "Schließ-Code", qa: "Frage-Code", answer: "Antwort", own: "eigene Lösung", id: "ID", title: "Titel" }, refTitle: "vorbereitete Frage zu dieser Karte kopieren", about: "zu", newTopic: "Neues Thema", newKw: "neu", newTitle: "Präfix kopieren, dann den Titel tippen", showDone: "anzeigen", hideDone: "ausblenden", commands: "Befehle", routines: "Routinen", routineUp: "auf Skill-Update prüfen (wp version)", routineAdd: "Routine speichern", noteKw: "Stichwort", legend: "<b>fett</b> = aktueller Pfad · <b>bereit</b> = jetzt bearbeitbar · ◆ offene Entscheidung · rot gestrichelt = wartet auf" },
 };
 
 const byId = (id) => document.getElementById(id);
@@ -296,6 +305,39 @@ function fold(events) {
   return m;
 }
 
+/* ---------- search: codes and IDs, plus titles and questions from 3 characters on ---------- */
+function searchBoard(query) {
+  const q = String(query || "").trim().toLowerCase();
+  if (!q) return [];
+  const found = new Map();
+  const offer = (kind, ref, topicId, value, text, rank) => {
+    const key = `${kind}:${ref}`;
+    const old = found.get(key);
+    if (old && old.rank <= rank) return;
+    found.set(key, { kind, ref, topic: topicId, value, text, rank, closed: CLOSED.has(model.topics.get(topicId)?.s) });
+  };
+  const byKey = (kind, ref, topicId, value, text) => {
+    const v = String(value || "").toLowerCase();
+    if (v && v.includes(q)) offer(kind, ref, topicId, value, text, v === q ? 0 : v.startsWith(q) ? 1 : 2);
+  };
+  const byText = (ref, topicId, text) => {
+    if (q.length >= 3 && String(text || "").toLowerCase().includes(q)) offer("title", ref, topicId, ref, text, 3);
+  };
+  for (const item of model.items.values()) {
+    const isTopic = model.topics.has(item.id);
+    const topicId = isTopic ? item.id : item.in;
+    const text = item.title || item.q || item.id;
+    byKey("id", item.id, topicId, item.id, text);
+    byText(item.id, topicId, item.title || item.q);
+    if (isTopic) { byKey("close", item.id, topicId, item.close, text); byKey("qa", item.id, topicId, item.qa, text); }
+    if (model.asks.has(item.id)) {
+      asList(item.opts).forEach((o) => byKey("answer", item.id, topicId, o.c, `${text} → ${o.h || ""}`));
+      byKey("own", item.id, topicId, item.own, text);
+    }
+  }
+  return [...found.values()].sort((a, b) => a.rank - b.rank).slice(0, 12);
+}
+
 /* A decision is open while unanswered and its topic is not closed. */
 const isOpenAsk = (a) => !a.answer && !CLOSED.has(model.topics.get(a.in)?.s);
 
@@ -400,6 +442,7 @@ function render() {
   applyTheme();
   document.title = `${model.title} · Wallpainter`;
   byId("title").textContent = model.title;
+  byId("search").placeholder = tx().search;
   byId("ver").textContent = "v" + document.documentElement.dataset.wpVersion;
   const focus = model.topics.get(model.focus);
   byId("path").textContent = focus ? `${tx().path}: ${pathOf(focus.id).join(" › ")} · ${focus.title}` : "";
@@ -795,6 +838,20 @@ function hideTab(id) {
   if (location.hash.slice(1).split(":")[0] === id) location.hash = "#overview"; else rerender();
 }
 
+function renderResults() {
+  const box = byId("results");
+  const query = byId("search").value;
+  box.hidden = !query.trim();
+  if (box.hidden) { box.innerHTML = ""; return; }
+  const hits = searchBoard(query);
+  box.innerHTML = hits.length ? hits.map((h) => `<button type="button" class="hit" data-go="${esc(h.ref)}"><span class="kind">${esc(tx().kinds[h.kind])}</span><span class="val">${esc(h.value)}</span><span>${esc(h.text)}</span><span class="where">${esc(h.topic)}${h.closed ? ` · ${esc(tx().status.done)}` : ""}</span></button>`).join("") : `<p class="why">${esc(tx().noHits)}</p>`;
+}
+
+function clearSearch() {
+  byId("search").value = "";
+  renderResults();
+}
+
 document.addEventListener("click", (ev) => {
   const target = ev.target.closest("[data-go],[data-copy],[data-view],[data-hide],[data-showhidden],[data-toggle-done]");
   if (!target) return;
@@ -802,7 +859,7 @@ document.addEventListener("click", (ev) => {
   if (target.dataset.hide) hideTab(target.dataset.hide);
   else if (target.hasAttribute("data-toggle-done")) { hideDone = !hideDone; store("wp-hide-done", hideDone ? "1" : "0"); rerender(); }
   else if (target.hasAttribute("data-showhidden")) { showHidden = !showHidden; rerender(); }
-  else if (target.dataset.go) goTo(target.dataset.go);
+  else if (target.dataset.go) { goTo(target.dataset.go); if (target.closest("#results")) clearSearch(); }
   else if (target.dataset.view) switchView(target.dataset.view);
   else copyCode(target);
 });
@@ -820,6 +877,14 @@ document.addEventListener("change", (ev) => {
 });
 byId("theme").addEventListener("click", cycleTheme);
 systemDark.addEventListener("change", () => { if (theme === "auto") rerender(); });
+byId("search").addEventListener("input", renderResults);
+byId("search").addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter") { const first = byId("results").querySelector("[data-go]"); if (first) { goTo(first.dataset.go); clearSearch(); } }
+  if (ev.key === "Escape") { clearSearch(); ev.target.blur(); }
+});
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "/" && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) { ev.preventDefault(); byId("search").focus(); }
+});
 window.addEventListener("hashchange", () => { render(); scrollToAnchor(); });
 document.addEventListener("visibilitychange", poll);
 applyTheme();

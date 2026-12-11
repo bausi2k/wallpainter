@@ -21,7 +21,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(`${definitions}
-globalThis.api = { fold, renderCommands: typeof renderCommands === "function" ? renderCommands : null, renderRoutines: typeof renderRoutines === "function" ? renderRoutines : null, renderOverview, treeNodes, renderTabs, fmtWhen: typeof fmtWhen === "function" ? fmtWhen : null, renderTree, renderNext, renderItem, md, setHideDone: (v) => { hideDone = v; }, setModel: (m) => { model = m; lastKey = "x"; } };`, sandbox);
+globalThis.api = { fold, renderCommands: typeof renderCommands === "function" ? renderCommands : null, renderRoutines: typeof renderRoutines === "function" ? renderRoutines : null, renderOverview, treeNodes, renderTabs, fmtWhen: typeof fmtWhen === "function" ? fmtWhen : null, renderTree, renderNext, renderItem, md, searchBoard: typeof searchBoard === "function" ? searchBoard : null, setHideDone: (v) => { hideDone = v; }, setModel: (m) => { model = m; lastKey = "x"; } };`, sandbox);
 const api = sandbox.api;
 
 let fails = 0;
@@ -222,6 +222,37 @@ check("the version in the html tag equals the skill version in SKILL.md", () => 
   const skill = fs.readFileSync(path.join(__dirname, "..", "skills", "wallpainter", "SKILL.md"), "utf8");
   return html.match(/data-wp-version="([^"]+)"/)[1] === skill.match(/Skill version: ([0-9.]+)/)[1];
 });
+
+// --- board search ---
+const searchBoardFixture = () => board("de",
+  { t: "topic", id: "T2", title: "Login Maske", from: "T1", close: "c0de", qa: "a1b2" },
+  { t: "step", id: "S5", in: "T2", kind: "note", title: "Passwort Regeln", md: "x" },
+  { t: "ask", id: "D3", in: "T2", q: "Welche Hashfunktion?", opts: [{ c: "beef", h: "bcrypt" }, { c: "f00d", h: "argon2" }], own: "9abc" },
+  { t: "status", in: "T2", s: "done", by: "c0de" });
+const hits = (q) => api.searchBoard(q).map((h) => `${h.kind}:${h.ref}`).join();
+check("searchBoard exists", () => typeof api.searchBoard === "function");
+check("search finds a close code and jumps to its topic", () => { searchBoardFixture(); return hits("c0de") === "close:T2"; });
+check("search finds a question code", () => { searchBoardFixture(); return hits("a1b2") === "qa:T2"; });
+check("search finds an answer code and points to its decision", () => { searchBoardFixture(); return hits("beef") === "answer:D3"; });
+check("search finds an own-solution code", () => { searchBoardFixture(); return hits("9abc") === "own:D3"; });
+check("search finds IDs case-insensitively", () => { searchBoardFixture(); return hits("s5").startsWith("id:S5"); });
+check("search finds a part of a code", () => { searchBoardFixture(); return hits("f00").includes("answer:D3"); });
+check("search finds titles and questions from three characters on", () => {
+  searchBoardFixture();
+  return hits("passwort").includes("S5") && hits("hashfunk").includes("D3");
+});
+check("search ignores titles for one or two characters", () => { searchBoardFixture(); return !hits("lo").includes("T2"); });
+check("search includes closed topics and says where a hit lives", () => {
+  searchBoardFixture();
+  const h = api.searchBoard("c0de")[0];
+  return h.topic === "T2" && h.closed === true && h.text.length > 0;
+});
+check("an exact match comes before a partial one", () => {
+  board("de", { t: "topic", id: "T2", title: "x", from: "T1", close: "1abcd", qa: "abce" }, { t: "topic", id: "T3", title: "y", from: "T1", close: "abcd", qa: "2abd" });
+  return api.searchBoard("abcd")[0].ref === "T3";
+});
+check("an empty query finds nothing", () => { searchBoardFixture(); return api.searchBoard("  ").length === 0; });
+check("the header has a search field and the / shortcut", () => html.includes('id="search"') && /key === "\/"/.test(script));
 
 function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
