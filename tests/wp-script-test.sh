@@ -145,6 +145,13 @@ check "update: a second run says up to date" "[[ \"\$out\" == *'up to date'* ]]"
 printf '<html>no version attribute</html>\n' > $BD/index.html
 out=$(sh $WP update $SK $BD 2>&1)
 check "update: a copy without a version attribute is updated" "[[ \"\$out\" == *'unknown -> 9.9.9'* ]]"
+printf '<html data-wp-version="99.0.0">newer copy</html>\n' > $BD/index.html
+printf '#!/bin/sh\n# newer helper\n' > $BD/wp.sh
+cp $BD/index.html $T/newer-index.html
+out=$(sh $WP update $SK $BD 2>&1); rc=$?
+check "update: a newer project copy is never downgraded" "[[ $rc -eq 0 && \"\$out\" == *'newer'* ]] && cmp -s $BD/index.html $T/newer-index.html"
+check "update: a numerically newer copy wins over a longer old one (2.10.0 vs 2.9.0)" "printf '<html data-wp-version=\"2.10.0\">x</html>\n' > $BD/index.html; printf 'Skill version: 2.9.0 · x\n' > $SK/SKILL.md; sh $WP update $SK $BD 2>&1 | grep -q newer; r=\$?; printf 'Skill version: 9.9.9 · x\n' > $SK/SKILL.md; [[ \$r -eq 0 ]]"
+printf '<html>no version attribute</html>\n' > $BD/index.html
 sh $WP update $T/nope $BD >/dev/null 2>&1; rc=$?
 check "update: a missing skill folder is an error" "[[ $rc -ne 0 ]]"
 sh $WP update $SK $T/no-board >/dev/null 2>&1; rc=$?

@@ -105,6 +105,10 @@ if [ "$cmd" = update ]; then
     echo "up to date ($installed)"
     exit 0
   fi
+  if [ -n "$current" ]; then
+    newest=$(printf '%s\n%s\n' "$current" "$installed" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+    [ "$newest" = "$installed" ] || { echo "project copy is newer ($current > $installed), nothing changed"; exit 0; }
+  fi
   replace_file "$skill_dir/assets/index.html" "$board/index.html"
   replace_file "$skill_dir/scripts/wp.sh" "$board/wp.sh"
   echo "updated: ${current:-unknown} -> $installed (reload the board tab)"
