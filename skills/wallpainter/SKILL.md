@@ -6,7 +6,7 @@ license: PolyForm-Noncommercial-1.0.0
 
 # Wallpainter — visual, token-lean conversation protocol for coding agents
 
-Skill version: 2.23.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
+Skill version: 2.24.0 · License: PolyForm Noncommercial 1.0.0 · https://github.com/bausi2k/wallpainter
 
 > Files: this `SKILL.md` (the protocol), `references/commands.md` (user commands), `scripts/wp.sh` (helper) and `assets/index.html` (the viewer). Copy the helper and the viewer into each project with the command in §3; never read them into context.
 > Chat is linear, problems are a graph: the board is a local page with a topic tree, one tab per topic and ranked next steps. You write data events, never markup.
@@ -27,7 +27,7 @@ Answer in chat when the reply is short (a fact, a yes/no) or the user typed `wp 
 
 When unsure whether the reply fits in 5 lines, use the board: a long chat reply is never the fallback.
 
-User commands (case-insensitive, anywhere in a message): `wp off`, `wp on`, `wp`, `wp open`, `wp new <title>`, `focus T3`, `wp show`, `wp help`, `wp limit <n>`, `wp update`, `rt <key> - <text>`, `wp version`. When one appears, read `references/commands.md` for its effect.
+User commands (case-insensitive, anywhere in a message): `wp off`, `wp on`, `wp`, `wp open`, `wp new <title>`, `focus T3`, `wp show`, `wp help`, `wp limit <n>`, `wp update`, `ran <ID> <n>`, `rt <key> - <text>`, `wp version`. When one appears, read `references/commands.md` for its effect.
 
 ## 3. Setup (once per project)
 
@@ -88,6 +88,7 @@ WP
 | `next` | `items:[{ref, why}]` | Your ranked to-do list for the overview. Replaces the previous list. |
 | `routine` | `k`, `md` | A saved routine for the Routines card; the same `k` replaces it. |
 | `routine-del` | `k` | Remove routine `k`. |
+| `ran` | `in`, `n` | The user ran the `n`-th code block (reading order) of card `in`. Shown as done; written on `ran <ID> <n>`. |
 | `patch` | `id`, fields... | Correct an earlier topic, step or decision by id. Never edit old lines. |
 
 Step kinds:

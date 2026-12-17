@@ -103,6 +103,7 @@ Before bigger work the agent puts its plan on the board and asks it as a decisio
 | `wp help` | Points to the **Commands** card in the overview, a compact list like `-h`. |
 | `wp limit <n>` | Set the limit of open topics (1 to 25, default 5). |
 | `wp update` | Update this project's board files (viewer and helper in `.wallpainter/`) to the installed skill version; the board content is never touched. |
+| `ran <ID> <n>` | Record that you ran the n-th code block of a card (`ran S42 1`); the board then shows it as run. The tag under each code block copies this command. |
 | `wp version` | Show the installed and the newest version and the update command (read-only, nothing is changed). |
 | `wp new <title>` | Archive the current board and start a new one. |
 | `focus T3` | Switch the current topic. |
@@ -117,12 +118,12 @@ Wallpainter is a folder: `SKILL.md` (the protocol), `references/commands.md` (th
 | Protocol in context | every session | only when a board is needed | only when a board is needed | only when a board is needed |
 | You add | folder + block in `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` | folder + one-line rule in `CLAUDE.md` | folder + one-line rule | one command, no `CLAUDE.md` edit |
 
-All commands pin a release (`v2.23.0`), so changes in this repository never reach your sessions unannounced. To update, run the download again with the newest [tag](https://github.com/bausi2k/wallpainter/tags).
+All commands pin a release (`v2.24.0`), so changes in this repository never reach your sessions unannounced. To update, run the download again with the newest [tag](https://github.com/bausi2k/wallpainter/tags).
 
 ### 1. Instruction file (any agent)
 
 ```bash
-D=~/.wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.0/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p $D/$(dirname $f) && curl -fsSL $U/$f -o $D/$f; done
+D=~/.wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.24.0/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p $D/$(dirname $f) && curl -fsSL $U/$f -o $D/$f; done
 ```
 
 ```markdown
@@ -130,12 +131,12 @@ D=~/.wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.
 Follow the Wallpainter protocol in `~/.wallpainter/SKILL.md`; read it at session start.
 ```
 
-Without a download, point the block at the URLs instead and load them with `curl` (not a web-fetch tool, which may summarise the file): `https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.0/skills/wallpainter/SKILL.md`, `https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.0/skills/wallpainter/references/commands.md` and `https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.0/skills/wallpainter/assets/index.html`.
+Without a download, point the block at the URLs instead and load them with `curl` (not a web-fetch tool, which may summarise the file): `https://raw.githubusercontent.com/bausi2k/wallpainter/v2.24.0/skills/wallpainter/SKILL.md`, `https://raw.githubusercontent.com/bausi2k/wallpainter/v2.24.0/skills/wallpainter/references/commands.md` and `https://raw.githubusercontent.com/bausi2k/wallpainter/v2.24.0/skills/wallpainter/assets/index.html`.
 
 ### 2. Claude Code skill
 
 ```bash
-D=~/.claude/skills/wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.0/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p $D/$(dirname $f) && curl -fsSL $U/$f -o $D/$f; done
+D=~/.claude/skills/wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.24.0/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p $D/$(dirname $f) && curl -fsSL $U/$f -o $D/$f; done
 ```
 
 Skills load on demand, but Wallpainter is a way of communicating, so add a one-line rule to `~/.claude/CLAUDE.md`:
@@ -150,7 +151,7 @@ For any reply longer than ~8 lines, with a decision between options, or with sev
 Copy the folder into Antigravity's skills directory: per project `.agents/skills/wallpainter/`, or the global skills folder named in the [Antigravity docs](https://antigravity.google/docs/skills). Then add the same one-line rule as an Antigravity rule (for example `.agents/rules/wallpainter.md`).
 
 ```bash
-D=.agents/skills/wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.0/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p $D/$(dirname $f) && curl -fsSL $U/$f -o $D/$f; done
+D=.agents/skills/wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.24.0/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p $D/$(dirname $f) && curl -fsSL $U/$f -o $D/$f; done
 ```
 
 ### 4. Claude Code plugin
@@ -355,6 +356,7 @@ Vor größerer Arbeit legt der Agent seinen Plan auf das Board und fragt als Ent
 | `wp help` | Verweist auf die Karte **Befehle** in der Übersicht, eine kompakte Liste wie `-h`. |
 | `wp limit <n>` | Limit offener Themen setzen (1 bis 25, Standard 5). |
 | `wp update` | Die Board-Dateien dieses Projekts (Viewer und Helfer in `.wallpainter/`) auf die installierte Skill-Version bringen; der Board-Inhalt bleibt unberührt. |
+| `ran <ID> <n>` | Festhalten, dass Du den n-ten Codeblock einer Karte ausgeführt hast (`ran S42 1`); das Board zeigt ihn dann als ausgeführt. Das Tag unter jedem Codeblock kopiert diesen Befehl. |
 | `wp version` | Installierte und neueste Version samt Update-Befehl anzeigen (nur lesend, nichts wird geändert). |
 | `wp new <title>` | Das aktuelle Board archivieren und ein neues beginnen. |
 | `focus T3` | Das aktuelle Thema wechseln. |
@@ -369,12 +371,12 @@ Wallpainter ist ein Ordner: `SKILL.md` (das Protokoll), `references/commands.md`
 | Protokoll im Kontext | jede Sitzung | nur wenn ein Board gebraucht wird | nur wenn ein Board gebraucht wird | nur wenn ein Board gebraucht wird |
 | Du ergänzt | Ordner + Block in `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` | Ordner + Ein-Zeilen-Regel in `CLAUDE.md` | Ordner + Ein-Zeilen-Regel | ein Befehl, keine `CLAUDE.md`-Änderung |
 
-Alle Befehle sind auf einen Release festgelegt (`v2.23.0`), damit Änderungen in diesem Repository Deine Sitzungen nie unangekündigt erreichen. Zum Aktualisieren führst Du den Download erneut mit dem neuesten [Tag](https://github.com/bausi2k/wallpainter/tags) aus.
+Alle Befehle sind auf einen Release festgelegt (`v2.24.0`), damit Änderungen in diesem Repository Deine Sitzungen nie unangekündigt erreichen. Zum Aktualisieren führst Du den Download erneut mit dem neuesten [Tag](https://github.com/bausi2k/wallpainter/tags) aus.
 
 ### 1. Instruktionsdatei (jeder Agent)
 
 ```bash
-D=~/.wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.0/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p $D/$(dirname $f) && curl -fsSL $U/$f -o $D/$f; done
+D=~/.wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.24.0/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p $D/$(dirname $f) && curl -fsSL $U/$f -o $D/$f; done
 ```
 
 ```markdown
@@ -382,12 +384,12 @@ D=~/.wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.
 Follow the Wallpainter protocol in `~/.wallpainter/SKILL.md`; read it at session start.
 ```
 
-Ohne Download kannst Du den Block stattdessen auf die URLs zeigen lassen und sie mit `curl` laden (nicht mit einem Web-Fetch-Werkzeug, das die Datei zusammenfassen könnte): `https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.0/skills/wallpainter/SKILL.md`, `https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.0/skills/wallpainter/references/commands.md` und `https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.0/skills/wallpainter/assets/index.html`.
+Ohne Download kannst Du den Block stattdessen auf die URLs zeigen lassen und sie mit `curl` laden (nicht mit einem Web-Fetch-Werkzeug, das die Datei zusammenfassen könnte): `https://raw.githubusercontent.com/bausi2k/wallpainter/v2.24.0/skills/wallpainter/SKILL.md`, `https://raw.githubusercontent.com/bausi2k/wallpainter/v2.24.0/skills/wallpainter/references/commands.md` und `https://raw.githubusercontent.com/bausi2k/wallpainter/v2.24.0/skills/wallpainter/assets/index.html`.
 
 ### 2. Claude-Code-Skill
 
 ```bash
-D=~/.claude/skills/wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.0/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p $D/$(dirname $f) && curl -fsSL $U/$f -o $D/$f; done
+D=~/.claude/skills/wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.24.0/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p $D/$(dirname $f) && curl -fsSL $U/$f -o $D/$f; done
 ```
 
 Skills werden bei Bedarf geladen, Wallpainter ist aber eine Art zu kommunizieren. Ergänze deshalb eine Ein-Zeilen-Regel in `~/.claude/CLAUDE.md`:
@@ -402,7 +404,7 @@ For any reply longer than ~8 lines, with a decision between options, or with sev
 Kopiere den Ordner in das Skills-Verzeichnis von Antigravity: pro Projekt `.agents/skills/wallpainter/` oder den globalen Skills-Ordner aus der [Antigravity-Dokumentation](https://antigravity.google/docs/skills). Ergänze dann dieselbe Ein-Zeilen-Regel als Antigravity-Regel (zum Beispiel `.agents/rules/wallpainter.md`).
 
 ```bash
-D=.agents/skills/wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.23.0/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p $D/$(dirname $f) && curl -fsSL $U/$f -o $D/$f; done
+D=.agents/skills/wallpainter; U=https://raw.githubusercontent.com/bausi2k/wallpainter/v2.24.0/skills/wallpainter; for f in SKILL.md references/commands.md scripts/wp.sh assets/index.html; do mkdir -p $D/$(dirname $f) && curl -fsSL $U/$f -o $D/$f; done
 ```
 
 ### 4. Claude-Code-Plugin
