@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wp-version="2.23.0">
+<html lang="en" data-wp-version="2.24.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -131,6 +131,11 @@ th{background:var(--soft)}
 .ver{font:.7rem var(--mono);color:var(--mut);margin-left:.5rem}
 .codewrap{position:relative}
 .codewrap pre{padding-right:4.5rem}
+.blockbar{display:flex;justify-content:flex-end;align-items:center;gap:.6rem;margin:-.2rem 0 .4rem;font-size:.75rem}
+.blockstate{color:var(--mut)}
+.state-ran{color:var(--ok);font-weight:600}
+.is-ran pre{opacity:.55}
+.ran-tag{font-size:.75rem;font-weight:500;color:var(--mut)}
 .copy-block{position:absolute;top:.5rem;right:.5rem;font-size:.75rem;opacity:0;transition:opacity .15s}
 .codewrap:hover .copy-block,.copy-block:focus-visible,.copy-block.copied{opacity:1}
 @media (hover:none){.copy-block{opacity:1}}
@@ -167,8 +172,8 @@ const ROW = 28, LANE_GAP = 18, LANE_PAD = 12;
 const CLOSED = new Set(["done", "dropped"]);
 const STATUS_COLOR = { open: "var(--mut)", active: "var(--acc)", blocked: "var(--bad)", done: "var(--ok)", dropped: "var(--mut)" };
 const TEXT = {
-  en: { overview: "Overview", path: "Path", next: "Up next", openAsks: "Open decisions", none: "Nothing open.", rec: "recommended", own: "your own solution", chosen: "Chosen", waits: "Waits for", blocks: "Blocks", branched: "New topic", allSteps: "all steps", missing: "state.js not found next to index.html", broken: "state.js has an error - showing the last valid state", empty: "No events yet. The agent appends them to state.js.", status: { open: "open", active: "active", blocked: "blocked", done: "done", dropped: "dropped" }, themeTitle: "Appearance", theme: { auto: "Auto", light: "Light", dark: "Dark" }, structure: "Structure", history: "History", ready: "ready", decide: "decide", close: "close this topic", closedBy: "closed with", ask: "ask a question", question: "Question", answer: "Answer", hide: "hide tab", hidden: "Hidden", copy: "copy", copyBlock: "copy this block", search: "search code or ID", noHits: "no hit", kinds: { close: "close code", qa: "question code", answer: "answer", own: "own solution", id: "ID", title: "title" }, refTitle: "copy a prepared question about this card", about: "about", newTopic: "New topic", newKw: "new", newTitle: "copy the prefix, then type the title", showDone: "show", hideDone: "hide", commands: "Commands", routines: "Routines", routineUp: "check for a skill update (wp version)", routineAdd: "save a routine", noteKw: "keyword", legend: "<b>bold</b> = current path · <b>ready</b> = can be worked on now · ◆ open decision · red dashed = waits for" },
-  de: { overview: "Übersicht", path: "Pfad", next: "Als Nächstes", openAsks: "Offene Entscheidungen", none: "Nichts offen.", rec: "empfohlen", own: "eigene Lösung", chosen: "Gewählt", waits: "Wartet auf", blocks: "Blockiert", branched: "Neues Thema", allSteps: "alle Schritte", missing: "state.js fehlt neben index.html", broken: "state.js enthält einen Fehler - letzter gültiger Stand wird angezeigt", empty: "Noch keine Einträge. Der Agent schreibt sie nach state.js.", status: { open: "offen", active: "aktiv", blocked: "blockiert", done: "erledigt", dropped: "verworfen" }, themeTitle: "Darstellung", theme: { auto: "Auto", light: "Hell", dark: "Dunkel" }, structure: "Struktur", history: "Verlauf", ready: "bereit", decide: "entscheiden", close: "Thema schließen", closedBy: "geschlossen mit", ask: "Frage stellen", question: "Frage", answer: "Antwort", hide: "Tab ausblenden", hidden: "Ausgeblendet", copy: "kopieren", copyBlock: "diesen Block kopieren", search: "Code oder ID suchen", noHits: "kein Treffer", kinds: { close: "Schließ-Code", qa: "Frage-Code", answer: "Antwort", own: "eigene Lösung", id: "ID", title: "Titel" }, refTitle: "vorbereitete Frage zu dieser Karte kopieren", about: "zu", newTopic: "Neues Thema", newKw: "neu", newTitle: "Präfix kopieren, dann den Titel tippen", showDone: "anzeigen", hideDone: "ausblenden", commands: "Befehle", routines: "Routinen", routineUp: "auf Skill-Update prüfen (wp version)", routineAdd: "Routine speichern", noteKw: "Stichwort", legend: "<b>fett</b> = aktueller Pfad · <b>bereit</b> = jetzt bearbeitbar · ◆ offene Entscheidung · rot gestrichelt = wartet auf" },
+  en: { overview: "Overview", path: "Path", next: "Up next", openAsks: "Open decisions", none: "Nothing open.", rec: "recommended", own: "your own solution", chosen: "Chosen", waits: "Waits for", blocks: "Blocks", branched: "New topic", allSteps: "all steps", missing: "state.js not found next to index.html", broken: "state.js has an error - showing the last valid state", empty: "No events yet. The agent appends them to state.js.", status: { open: "open", active: "active", blocked: "blocked", done: "done", dropped: "dropped" }, themeTitle: "Appearance", theme: { auto: "Auto", light: "Light", dark: "Dark" }, structure: "Structure", history: "History", ready: "ready", decide: "decide", close: "close this topic", closedBy: "closed with", ask: "ask a question", question: "Question", answer: "Answer", hide: "hide tab", hidden: "Hidden", copy: "copy", copyBlock: "copy this block", search: "search code or ID", noHits: "no hit", kinds: { close: "close code", qa: "question code", answer: "answer", own: "own solution", id: "ID", title: "title" }, ran: "run", notOnBoard: "not on the board", copied: "copied", markRan: "mark as run", markRanTitle: "mark as run and copy the command that records it on the board", refTitle: "copy a prepared question about this card", about: "about", newTopic: "New topic", newKw: "new", newTitle: "copy the prefix, then type the title", showDone: "show", hideDone: "hide", commands: "Commands", routines: "Routines", routineUp: "check for a skill update (wp version)", routineAdd: "save a routine", noteKw: "keyword", legend: "<b>bold</b> = current path · <b>ready</b> = can be worked on now · ◆ open decision · red dashed = waits for" },
+  de: { overview: "Übersicht", path: "Pfad", next: "Als Nächstes", openAsks: "Offene Entscheidungen", none: "Nichts offen.", rec: "empfohlen", own: "eigene Lösung", chosen: "Gewählt", waits: "Wartet auf", blocks: "Blockiert", branched: "Neues Thema", allSteps: "alle Schritte", missing: "state.js fehlt neben index.html", broken: "state.js enthält einen Fehler - letzter gültiger Stand wird angezeigt", empty: "Noch keine Einträge. Der Agent schreibt sie nach state.js.", status: { open: "offen", active: "aktiv", blocked: "blockiert", done: "erledigt", dropped: "verworfen" }, themeTitle: "Darstellung", theme: { auto: "Auto", light: "Hell", dark: "Dunkel" }, structure: "Struktur", history: "Verlauf", ready: "bereit", decide: "entscheiden", close: "Thema schließen", closedBy: "geschlossen mit", ask: "Frage stellen", question: "Frage", answer: "Antwort", hide: "Tab ausblenden", hidden: "Ausgeblendet", copy: "kopieren", copyBlock: "diesen Block kopieren", search: "Code oder ID suchen", noHits: "kein Treffer", kinds: { close: "Schließ-Code", qa: "Frage-Code", answer: "Antwort", own: "eigene Lösung", id: "ID", title: "Titel" }, ran: "ausgeführt", notOnBoard: "nicht im Board", copied: "kopiert", markRan: "als ausgeführt markieren", markRanTitle: "als ausgeführt markieren und den Befehl kopieren, der es im Board festhält", refTitle: "vorbereitete Frage zu dieser Karte kopieren", about: "zu", newTopic: "Neues Thema", newKw: "neu", newTitle: "Präfix kopieren, dann den Titel tippen", showDone: "anzeigen", hideDone: "ausblenden", commands: "Befehle", routines: "Routinen", routineUp: "auf Skill-Update prüfen (wp version)", routineAdd: "Routine speichern", noteKw: "Stichwort", legend: "<b>fett</b> = aktueller Pfad · <b>bereit</b> = jetzt bearbeitbar · ◆ offene Entscheidung · rot gestrichelt = wartet auf" },
 };
 
 const byId = (id) => document.getElementById(id);
@@ -259,7 +264,7 @@ function showOpenHint() {
 
 /* ---------- event folding ---------- */
 function fold(events) {
-  const m = { title: "Wallpainter", lang: "en", limit: 5, count: events.length, topics: new Map(), routines: new Map(), asks: new Map(), items: new Map(), deps: [], next: [], focus: null, rows: [] };
+  const m = { title: "Wallpainter", lang: "en", limit: 5, count: events.length, topics: new Map(), routines: new Map(), ran: new Map(), asks: new Map(), items: new Map(), deps: [], next: [], focus: null, rows: [] };
   const upsertTopic = (fields) => {
     const t = m.topics.get(fields.id) || { s: "open", log: [], kids: [], _i: -1 };
     Object.assign(t, fields);
@@ -295,6 +300,7 @@ function fold(events) {
       case "focus": topic(e.in); m.focus = e.in; break;
       case "next": m.next = asList(e.items); break;
       case "routine": if (e.k && e.k !== "up") m.routines.set(e.k, e); break;
+      case "ran": m.ran.set(`${e.in}#${e.n}`, e.ts || ""); break;
       case "routine-del": m.routines.delete(e.k); break;
       case "patch": { const target = m.items.get(e.id); if (target) { const { t: _t, id: _id, _i: _x, ts: _ts, ...rest } = e; Object.assign(target, rest); } break; }
     }
@@ -367,13 +373,40 @@ function inline(text) {
     .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\.{0,2}\/)[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')))).join("");
 }
 
+/* Code blocks belong to a card and are numbered in reading order: "ran S42 2" marks the second block of S42. */
+let blockCtx = { id: null, n: 0 };
+const startBlocks = (id) => { blockCtx = { id: id || null, n: 0 }; };
+const hashText = (text) => [...String(text)].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7).toString(36);
+const blockKey = (id, n, code) => `${id}#${n}:${hashText(code ?? "")}`;
+let blockMarks = {};
+try { blockMarks = JSON.parse(recall("wp-blocks") || "{}"); } catch { blockMarks = {}; }
+function markBlock(key, state) {
+  if (blockMarks[key] === "ran" && state === "copied") return;
+  blockMarks[key] = state;
+  store("wp-blocks", JSON.stringify(blockMarks));
+}
+
+function blockBar(id, n, key, ranAt) {
+  const words = tx();
+  const local = blockMarks[key];
+  const state = ranAt !== undefined || local === "ran" ? "ran" : local === "copied" ? "copied" : "";
+  const badge = state === "ran" ? `<span class="blockstate state-ran">✓ ${esc(words.ran)}${ranAt !== undefined ? whenTag(ranAt) : ` · ${esc(words.notOnBoard)}`}</span>` : state === "copied" ? `<span class="blockstate state-copied">${esc(words.copied)} ✓</span>` : "";
+  const tag = ranAt === undefined ? `<button type="button" class="code ran-tag" data-copy="ran ${esc(id)} ${n}" data-block="${esc(key)}" data-mark="ran" title="${esc(words.markRanTitle)}">${esc(words.markRan)}</button>` : "";
+  return { state, bar: `<div class="blockbar">${badge}${tag}</div>` };
+}
+
 function codeBlock(code, lang) {
   const lines = String(code ?? "").split("\n").map((line) => {
     const cls = lang === "diff" ? (line.startsWith("+") ? "diff-add" : line.startsWith("-") ? "diff-del" : "") : "";
     return cls ? `<span class="${cls}">${esc(line)}</span>` : esc(line);
   });
-  const button = `<button type="button" class="code copy-block" data-copy="${esc(String(code ?? ""))}" title="${esc(tx().copyBlock)}">${esc(tx().copy)}</button>`;
-  return `<div class="codewrap">${button}<pre><code>${lines.join("\n")}</code></pre></div>`;
+  const id = blockCtx.id;
+  const n = id ? ++blockCtx.n : 0;
+  const key = id ? blockKey(id, n, code) : "";
+  const mark = key ? ` data-block="${esc(key)}" data-mark="copied"` : "";
+  const button = `<button type="button" class="code copy-block" data-copy="${esc(String(code ?? ""))}"${mark} title="${esc(tx().copyBlock)}">${esc(tx().copy)}</button>`;
+  const { state, bar } = id ? blockBar(id, n, key, model.ran.get(`${id}#${n}`)) : { state: "", bar: "" };
+  return `<div class="codewrap${state ? ` is-${state}` : ""}">${button}<pre><code>${lines.join("\n")}</code></pre>${bar}</div>`;
 }
 
 function table(lines) {
@@ -731,6 +764,7 @@ function rowLabel(e) {
 }
 
 function renderTopic(t) {
+  startBlocks(t.id);
   const words = tx();
   const waits = model.deps.filter((d) => d.in === t.id).map((d) => link(d.on));
   const blocks = model.deps.filter((d) => d.on === t.id).map((d) => link(d.in));
@@ -745,6 +779,7 @@ function renderTopic(t) {
 }
 
 function renderItem(e) {
+  startBlocks(e.id);
   const words = tx();
   const fresh = isFresh(e) || (e.answer && isFresh(e.answer)) ? " fresh" : "";
   const mini = (html, color, cls = "") => `<li class="mini ${cls}${fresh}" style="--c:${color}">${html}</li>`;
@@ -768,6 +803,7 @@ function renderBody(e) {
 }
 
 function renderAsk(a) {
+  startBlocks(a.id);
   const words = tx();
   const chosen = a.answer?.c;
   const prosCons = (o) => {
@@ -812,7 +848,11 @@ function scrollToAnchor() {
 }
 
 function copyCode(button) {
-  const done = () => { button.classList.add("copied"); setTimeout(() => button.classList.remove("copied"), 900); };
+  const done = () => {
+    if (button.dataset.block) { markBlock(button.dataset.block, button.dataset.mark); rerender(); return; }
+    button.classList.add("copied");
+    setTimeout(() => button.classList.remove("copied"), 900);
+  };
   const text = button.dataset.copy;
   const fallback = () => {
     const box = document.createElement("textarea");

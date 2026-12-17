@@ -121,6 +121,10 @@ sh $WP stop $T/boardB >/dev/null 2>&1; sh $WP stop $T/boardC >/dev/null 2>&1
 sh $WP serve $T/does-not-exist >/dev/null 2>&1; rc=$?
 check "serve: a missing board folder is an error" "[[ $rc -ne 0 ]]"
 
+# --- ran event ---
+printf 'W({"t":"ran","in":"S1","n":2})\n' | sh $WP append $T/state.js >/dev/null 2>&1; rc=$?
+check "a ran event is appended and stamped" "[[ $rc -eq 0 ]] && tail -1 $T/state.js | grep -q '\"ts\":.*\"t\":\"ran\"'"
+
 # --- update (project copy) ---
 SK=$T/skill; BD=$T/projboard
 mkdir -p $SK/assets $SK/scripts $BD

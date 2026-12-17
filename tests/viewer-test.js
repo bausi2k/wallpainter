@@ -21,7 +21,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(`${definitions}
-globalThis.api = { fold, renderCommands: typeof renderCommands === "function" ? renderCommands : null, renderRoutines: typeof renderRoutines === "function" ? renderRoutines : null, renderOverview, treeNodes, renderTabs, fmtWhen: typeof fmtWhen === "function" ? fmtWhen : null, renderTree, renderNext, renderItem, md, searchBoard: typeof searchBoard === "function" ? searchBoard : null, setHideDone: (v) => { hideDone = v; }, setModel: (m) => { model = m; lastKey = "x"; } };`, sandbox);
+globalThis.api = { fold, renderCommands: typeof renderCommands === "function" ? renderCommands : null, renderRoutines: typeof renderRoutines === "function" ? renderRoutines : null, renderOverview, treeNodes, renderTabs, fmtWhen: typeof fmtWhen === "function" ? fmtWhen : null, renderTree, renderNext, renderItem, renderTopic, renderAsk, markBlock: typeof markBlock === "function" ? markBlock : null, blockKey: typeof blockKey === "function" ? blockKey : null, md, searchBoard: typeof searchBoard === "function" ? searchBoard : null, modelItem: (id) => model.items.get(id), setHideDone: (v) => { hideDone = v; }, setModel: (m) => { model = m; lastKey = "x"; } };`, sandbox);
 const api = sandbox.api;
 
 let fails = 0;
@@ -254,6 +254,42 @@ check("an exact match comes before a partial one", () => {
 check("an empty query finds nothing", () => { searchBoardFixture(); return api.searchBoard("  ").length === 0; });
 check("the header has a search field and the / shortcut", () => html.includes('id="search"') && /key === "\/"/.test(script));
 
+// --- executed code blocks ---
+const codeCard = () => board("de", topic("T2", "a", "T1"),
+  { t: "step", id: "S1", in: "T2", kind: "note", md: "Zuerst:\n```bash\nls -la\n```\nDann:\n```bash\npwd\n```" });
+check("fold keeps ran events by card and block number", () => {
+  const m = board("de", { t: "ran", in: "S1", n: 2, ts: "2026-12-17T08:00:00Z" });
+  return m.ran.get("S1#2") === "2026-12-17T08:00:00Z" && !m.ran.has("S1#1");
+});
+check("each code block gets a bar with a mark-as-run tag that copies ran <card> <n>", () => {
+  const out = api.renderItem(codeCard().items.get("S1"));
+  return out.includes('data-copy="ran S1 1"') && out.includes('data-copy="ran S1 2"') && out.split('class="blockbar"').length === 3;
+});
+check("blocks in the topic header are numbered too", () => {
+  const m = board("de", { t: "topic", id: "T2", title: "a", from: "T1", close: "t2c0", qa: "t2q0", md: "```sh\nx\n```" });
+  return api.renderTopic(m.topics.get("T2")).includes('data-copy="ran T2 1"');
+});
+check("a ran event marks the block as run, dims it and drops the tag", () => {
+  const m = board("de", topic("T2", "a", "T1"), { t: "step", id: "S1", in: "T2", kind: "note", md: "```sh\nls\n```" }, { t: "ran", in: "S1", n: 1, ts: "2026-12-17T08:00:00Z" });
+  const out = api.renderItem(m.items.get("S1"));
+  return out.includes("state-ran") && !out.includes('data-copy="ran S1 1"');
+});
+check("copying a block marks it as copied in this browser only", () => {
+  const m = codeCard();
+  api.markBlock(api.blockKey("S1", 1, "ls -la"), "copied");
+  const out = api.renderItem(m.items.get("S1"));
+  return out.includes("state-copied") && out.split("state-copied").length === 2;
+});
+check("the mark-as-run tag marks the block as run locally", () => {
+  const m = codeCard();
+  api.markBlock(api.blockKey("S1", 2, "pwd"), "ran");
+  return api.renderItem(m.items.get("S1")).includes("state-ran");
+});
+check("a changed block text starts unmarked again", () => {
+  board("de", topic("T2", "a", "T1"), { t: "step", id: "S1", in: "T2", kind: "note", md: "```bash\nls -l\n```" });
+  api.markBlock(api.blockKey("S1", 1, "ls -la"), "ran");
+  return !api.renderItem(api.modelItem("S1")).includes("state-ran");
+});
 function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
 console.log("---");

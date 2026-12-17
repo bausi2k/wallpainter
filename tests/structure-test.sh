@@ -121,6 +121,10 @@ check "wp limit is listed in commands.md and in the command names" "grep -q '| .
 check "wp update is listed in commands.md, SKILL.md and README (both languages)" "grep -q '| .wp update. |' $COMMANDS && grep -q '\`wp update\`' $SKILL && [[ \$(grep -c '| .wp update. |' README.md) -eq 2 ]]"
 check "wp update never touches state.js and says so" "grep '| .wp update. |' $COMMANDS | grep -q 'state.js'"
 
+# --- ran blocks ---
+check "ran is documented: event row, command row, README in both languages" "grep -q '| .ran. |' $SKILL && grep -q '| .ran <ID> <n>. |' $COMMANDS && [[ \$(grep -c '| .ran <ID> <n>. |' README.md) -eq 2 ]]"
+check "ran never executes the block and is also set from a matching bash-input" "grep '| .ran <ID> <n>. |' $COMMANDS | grep -qi 'never run' && grep '| .ran <ID> <n>. |' $COMMANDS | grep -q 'bash-input'"
+
 # --- wp show ---
 check "protocol lists wp show" "grep -q '| .wp show. |' $COMMANDS && grep -q 'wp.sh serve' $COMMANDS"
 check "wp show opens the board in its own tab of the embedded browser" "grep '| .wp show. |' $COMMANDS | grep -qi 'own tab'"
